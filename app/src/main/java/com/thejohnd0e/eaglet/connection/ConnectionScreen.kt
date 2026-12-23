@@ -48,7 +48,7 @@ import com.thejohnd0e.eaglet.library.ConnectionState
 import com.thejohnd0e.eaglet.library.Problem
 
 @Composable
-fun ConnectionScreen(vm: ConnectionViewModel, state: ConnectionState) {
+fun ConnectionScreen(vm: ConnectionViewModel, state: ConnectionState, onAbout: (() -> Unit)? = null) {
     val input = state as? ConnectionState.Input
     val steps = input?.steps ?: (state as? ConnectionState.Checking)?.steps.orEmpty()
     val form = vm.form
@@ -94,22 +94,36 @@ fun ConnectionScreen(vm: ConnectionViewModel, state: ConnectionState) {
             TextButton(onClick = vm::cancelEdit, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.action_cancel)) }
         }
         if (input?.saved != null) ForgetButton(vm::forget)
+        AboutButton(onAbout)
     }
 }
 
 /** The profile is saved but the library is not available. */
 @Composable
-fun UnavailableScreen(problem: Problem, onRetry: () -> Unit, onSettings: () -> Unit, onForget: () -> Unit) = Message {
+fun UnavailableScreen(
+    problem: Problem,
+    onRetry: () -> Unit,
+    onSettings: () -> Unit,
+    onForget: () -> Unit,
+    onAbout: (() -> Unit)? = null,
+) = Message {
     Title(R.string.unavailable_title)
     Text(sentence(problem))
     Button(onClick = onRetry, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.action_retry)) }
     TextButton(onClick = onSettings, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.action_settings)) }
     ForgetButton(onForget)
+    AboutButton(onAbout)
 }
 
 /** Folder protection cannot be checked: nothing is shown until the owner allows it. */
 @Composable
-fun BlockedScreen(libraryName: String, onRetry: () -> Unit, onAllow: () -> Unit, onSettings: () -> Unit) = Message {
+fun BlockedScreen(
+    libraryName: String,
+    onRetry: () -> Unit,
+    onAllow: () -> Unit,
+    onSettings: () -> Unit,
+    onAbout: (() -> Unit)? = null,
+) = Message {
     var asking by rememberSaveable { mutableStateOf(false) }
     Text(
         stringResource(R.string.blocked_title, libraryName),
@@ -120,6 +134,7 @@ fun BlockedScreen(libraryName: String, onRetry: () -> Unit, onAllow: () -> Unit,
     Button(onClick = onRetry, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.action_check_again)) }
     TextButton(onClick = { asking = true }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.blocked_allow)) }
     TextButton(onClick = onSettings, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.action_settings)) }
+    AboutButton(onAbout)
     if (asking) {
         Confirm(R.string.blocked_question, R.string.blocked_consequence, R.string.blocked_allow, onAllow) { asking = false }
     }
@@ -175,6 +190,13 @@ internal fun problemText(problem: Problem) = stringResource(
         Problem.SMB_ERROR -> R.string.problem_smb_error
     },
 )
+
+/** Also here, because a newer version may be what fixes the connection. */
+@Composable
+private fun AboutButton(onAbout: (() -> Unit)?) {
+    if (onAbout == null) return
+    TextButton(onClick = onAbout, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.about_title)) }
+}
 
 @Composable
 private fun ForgetButton(onForget: () -> Unit) {

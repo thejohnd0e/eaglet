@@ -8,6 +8,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
@@ -34,13 +37,16 @@ import com.thejohnd0e.eaglet.trash.TrashController
 import com.thejohnd0e.eaglet.trash.TrashLayer
 import com.thejohnd0e.eaglet.trash.TrashScreen
 import com.thejohnd0e.eaglet.trash.TrashViewModel
+import com.thejohnd0e.eaglet.update.AboutDialog
+import com.thejohnd0e.eaglet.update.UpdateOfferDialog
+import com.thejohnd0e.eaglet.update.Updater
 import com.thejohnd0e.eaglet.viewer.ViewerScreen
 import com.thejohnd0e.eaglet.viewer.ViewerViewModel
 
 @Composable
 fun EagletApp(graph: AppGraph) {
     LaunchedEffect(graph) { graph.exports.purgeExpired(System.currentTimeMillis()) }
-    EagletApp(graph.session, graph.exports, graph.trash, graph::gallery)
+    EagletApp(graph.session, graph.exports, graph.trash, graph.updater, graph::gallery)
 }
 
 @Composable
@@ -49,6 +55,8 @@ internal fun EagletApp(
     exports: ExportStore,
     /** `null` when the trash is off in this build and not shown anywhere. */
     trash: TrashController? = null,
+    /** `null` leaves out About and the updates. */
+    updater: Updater? = null,
     newGallery: () -> GalleryViewModel,
 ) {
     val gallery = viewModel { newGallery() }
@@ -64,20 +72,25 @@ internal fun EagletApp(
     LaunchedEffect(lifecycle, gallery) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { gallery.watch() }
     }
+    var isAbout by rememberSaveable { mutableStateOf(false) }
+    val onAbout = updater?.let { { isAbout = true } }
+    val offer = @Composable { if (updater != null && !isAbout) UpdateOfferDialog(updater) }
     EagletTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             LibrariesDialog(libraries)
             val state by connection.state.collectAsStateWithLifecycle()
             when (val current = state) {
                 ConnectionState.Loading -> Waiting()
-                is ConnectionState.Input, is ConnectionState.Checking -> ConnectionScreen(connection, current)
+                is ConnectionState.Input, is ConnectionState.Checking -> ConnectionScreen(connection, current, onAbout)
                 is ConnectionState.Unavailable ->
-                    UnavailableScreen(current.problem, connection::retry, connection::edit, connection::forget)
+                    UnavailableScreen(current.problem, connection::retry, connection::edit, connection::forget, onAbout)
                 is ConnectionState.Blocked ->
-                    BlockedScreen(current.libraryName, connection::retry, { connection.allowUnverified(current.ref) }, connection::edit)
+                    BlockedScreen(current.libraryName, connection::retry, { connection.allowUnverified(current.ref) }, connection::edit, onAbout)
                 is ConnectionState.Ready ->
-                    Gallery(gallery, external, removal, current, connection, libraries)
+                    Gallery(gallery, external, removal, current, connection, libraries, onAbout, offer)
             }
+            if (state !is ConnectionState.Ready) offer()
+            if (updater != null && isAbout) AboutDialog(updater) { isAbout = false }
         }
     }
 }
@@ -91,6 +104,8 @@ private fun Gallery(
     state: ConnectionState.Ready,
     connection: ConnectionViewModel,
     libraries: LibrariesViewModel,
+    onAbout: (() -> Unit)?,
+    offer: @Composable () -> Unit,
 ) {
     val viewer = viewModel { ViewerViewModel(gallery) }
     val ui by gallery.ui.collectAsStateWithLifecycle()
@@ -111,6 +126,7 @@ private fun Gallery(
             onOpen = viewer::open,
             onSettings = connection::edit,
             onForget = connection::forget,
+            onAbout = onAbout,
             onTrash = removal?.let { { items -> it.ask(state.ref, items, fromViewer = false) } },
             onLibraries = { libraries.open(state.ref) },
             bin = removal?.let {
@@ -118,6 +134,8 @@ private fun Gallery(
             },
         )
     }
+    // An update does not interrupt viewing.
+    if (viewing.item == null) offer()
     ExternalOpenDialog(external)
     if (removal != null) TrashLayer(removal, state) { viewer.open(it) }
 }

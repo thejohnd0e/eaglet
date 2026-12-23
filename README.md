@@ -25,6 +25,7 @@
 - **Every file type.** Pictures open in full. For PSD, video, fonts and everything else the device cannot show, Eaglet displays Eagle's cover and offers **Open With…**, which passes a temporary copy to another app.
 - **Trash with Undo.** Press and hold a tile to select files, move them to Eagle's trash after one confirmation, undo at once or restore them later from Trash. Nothing can be deleted for good from Eaglet.
 - **Switching libraries.** Pick another library from the shared folder; Eagle on the computer switches to it as well.
+- **Updates from GitHub.** Eaglet checks this repository's releases, downloads the new APK, verifies its SHA-256 and signature, and asks before installing. It can be turned off in **About Eaglet**.
 - **Locked folders stay locked.** Eagle's API also returns files from password-protected folders. Eaglet hides them everywhere: in lists, counts, search and Trash.
 
 <p>
@@ -45,7 +46,7 @@ So far it has been used on one tablet and tested on an Android 15 emulator. If s
 
 ## Install
 
-Download `Eaglet-<version>.apk` from the [latest release](https://github.com/thejohnd0e/eaglet/releases/latest) and open it on the device. Android asks once to allow installing from that app.
+Download `Eaglet-<version>.apk` from the [latest release](https://github.com/thejohnd0e/eaglet/releases/latest) and open it on the device. Android asks once to allow installing from that app. Later versions install from inside Eaglet.
 
 ## Set up
 
@@ -96,7 +97,7 @@ It is worth reserving the PC's address in the router, so that it does not change
 
 ## Privacy and safety
 
-- Eaglet connects only to private home network addresses (`10.*`, `172.16–31.*`, `192.168.*`) that you type in. There are no ads, accounts, analytics or trackers.
+- Eaglet connects to the computer you set up, which must have a private home network address (`10.*`, `172.16–31.*`, `192.168.*`), and to GitHub to check for updates. There are no ads, accounts, analytics or trackers.
 - Eagle serves its API over plain HTTP and expects the token in the request. Use Eaglet only in a network you trust.
 - The token and the password are encrypted with the Android Keystore, left out of backups and never logged. The connection screen cannot be captured in a screenshot.
 - Small previews are cached on the device under names that say nothing about your files. Copies made for other apps are deleted after a day. **Forget connection** removes everything.

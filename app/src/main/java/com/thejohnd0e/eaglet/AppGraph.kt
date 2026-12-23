@@ -20,7 +20,15 @@ import com.thejohnd0e.eaglet.media.MediaLoader
 import com.thejohnd0e.eaglet.media.PreviewCache
 import com.thejohnd0e.eaglet.smb.SmbjShare
 import com.thejohnd0e.eaglet.trash.TrashController
+import com.thejohnd0e.eaglet.update.HttpUpdateNetwork
+import com.thejohnd0e.eaglet.update.PackageApkCheck
+import com.thejohnd0e.eaglet.update.SharedUpdatePrefs
+import com.thejohnd0e.eaglet.update.Updater
+import com.thejohnd0e.eaglet.update.updateDir
 import java.io.File
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 /** Manual dependency injection: one instance per process, held by [EagletApplication]. */
 class AppGraph(context: Context) {
@@ -52,6 +60,18 @@ class AppGraph(context: Context) {
         val content = AccessibilityManager.FLAG_CONTENT_CONTROLS or AccessibilityManager.FLAG_CONTENT_TEXT
         return app.getSystemService(AccessibilityManager::class.java)
             .getRecommendedTimeoutMillis(TrashController.UNDO_MS.toInt(), content).toLong()
+    }
+
+    val updater by lazy {
+        Updater(
+            network = HttpUpdateNetwork(),
+            apkCheck = PackageApkCheck(app),
+            dir = updateDir(app),
+            currentVersion = BuildConfig.VERSION_NAME,
+            prefs = SharedUpdatePrefs(app.getSharedPreferences("updates", Context.MODE_PRIVATE)),
+            scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
+            io = Dispatchers.IO,
+        )
     }
 
     fun gallery() = GalleryViewModel(session, catalog, positions, media)

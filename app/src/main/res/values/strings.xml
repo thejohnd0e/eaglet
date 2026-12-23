@@ -184,4 +184,26 @@
     <string name="view_size">Thumbnail size</string>
     <string name="size_smaller">Smaller thumbnails</string>
     <string name="size_larger">Larger thumbnails</string>
+    <string name="about_title">About Eaglet</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_github">Source code on GitHub</string>
+    <string name="about_issues">Report a problem</string>
+    <string name="about_license">MIT License</string>
+    <string name="about_privacy">Eaglet connects only to your computer and, to check for updates, to GitHub.</string>
+    <string name="about_no_browser">There is no browser to open the link.</string>
+    <string name="update_check">Check for Updates</string>
+    <string name="update_downloading">Downloading %1$s…</string>
+    <string name="update_latest">You have the latest version.</string>
+    <string name="update_failed">Could not get the update from GitHub. Try again later.</string>
+    <string name="update_ready">A new version is downloaded.</string>
+    <string name="update_install_version">Install %1$s</string>
+    <string name="update_auto">Check automatically</string>
+    <string name="update_auto_note">On GitHub, at start and every 1.5 hours while Eaglet is open.</string>
+    <string name="update_beta">Pre-releases</string>
+    <string name="update_beta_note">Also offer test versions.</string>
+    <string name="update_install_failed">Could not start the installer.</string>
+    <string name="update_title">Update available</string>
+    <string name="update_text">Eaglet %1$s is downloaded and ready to install.</string>
+    <string name="update_install">Install</string>
+    <string name="update_later">Later</string>
 </resources>

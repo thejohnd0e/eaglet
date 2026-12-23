@@ -114,6 +114,7 @@ fun GalleryScreen(
     onOpen: (String) -> Unit,
     onSettings: () -> Unit,
     onForget: () -> Unit,
+    onAbout: (() -> Unit)? = null,
     /** `null` when nothing can be deleted, so there is no point in selecting either. */
     onTrash: ((List<Item>) -> Unit)? = null,
     onLibraries: () -> Unit = {},
@@ -178,7 +179,7 @@ fun GalleryScreen(
                             if (showsTrash) {
                                 bin(navigation) { isTrash = false }
                             } else {
-                                Files(vm, ui, if (isPinned) width - SIDEBAR else width, isWide, isPinned, navigation, onOpen, onSettings, onForget, onTrash, onLibraries)
+                                Files(vm, ui, if (isPinned) width - SIDEBAR else width, isWide, isPinned, navigation, onOpen, onSettings, onForget, onAbout, onTrash, onLibraries)
                             }
                         }
                     }
@@ -226,6 +227,7 @@ private fun Files(
     onOpen: (String) -> Unit,
     onSettings: () -> Unit,
     onForget: () -> Unit,
+    onAbout: (() -> Unit)?,
     onTrash: ((List<Item>) -> Unit)?,
     onLibraries: () -> Unit,
 ) {
@@ -276,7 +278,7 @@ private fun Files(
                 }
                 FilterButton(ui) { showsFilters = true }
                 IconButton({ isSearching = true }) { Icon(painterResource(R.drawable.ic_search), stringResource(R.string.action_search)) }
-                More(vm::refresh, onLibraries, onSettings, onForget)
+                More(vm::refresh, onLibraries, onSettings, onForget, onAbout)
             }
         }
         if (showsSearch) {
@@ -354,7 +356,7 @@ internal fun countText(ui: GalleryState): String {
 }
 
 @Composable
-private fun More(onRefresh: () -> Unit, onLibraries: () -> Unit, onSettings: () -> Unit, onForget: () -> Unit) {
+private fun More(onRefresh: () -> Unit, onLibraries: () -> Unit, onSettings: () -> Unit, onForget: () -> Unit, onAbout: (() -> Unit)?) {
     var isOpen by remember { mutableStateOf(false) }
     var isForgetting by rememberSaveable { mutableStateOf(false) }
     Box {
@@ -372,6 +374,7 @@ private fun More(onRefresh: () -> Unit, onLibraries: () -> Unit, onSettings: () 
             Action(R.string.libraries_change, onLibraries)
             Action(R.string.action_settings, onSettings)
             Action(R.string.action_forget) { isForgetting = true }
+            if (onAbout != null) Action(R.string.about_title, onAbout)
         }
     }
     if (isForgetting) ForgetDialog(onForget) { isForgetting = false }
