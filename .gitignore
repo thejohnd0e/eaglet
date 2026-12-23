@@ -1,0 +1,63 @@
+# Agent and working notes: kept locally, not published
+.superpowers/
+.claude/
+.opencode/
+AGENTS.md
+CLAUDE.md
+STATUS.md
+DECISIONS.md
+TODO.md
+/docs/
+/design/Eaglet.html
+
+# Credentials, signing material and machine-specific settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.keystore
+*.p12
+*.pfx
+keystore.properties
+key.properties
+local.properties
+secrets.properties
+
+# Android Studio, Gradle and Kotlin (keep the Gradle wrapper)
+.gradle/
+.kotlin/
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/shelf/
+.idea/caches/
+*.iml
+.externalNativeBuild/
+.cxx/
+captures/
+build/
+*.apk
+*.aab
+*.apks
+
+# Private libraries, runtime files and local test output
+*.library/
+*.log
+logs/
+*.pid
+*.pid.lock
+/state/
+*.sqlite
+*.sqlite3
+.cache/
+coverage/
+htmlcov/
+dist/
+tmp/
+temp/
+
+# Operating-system metadata
+.DS_Store
+Thumbs.db
+Desktop.ini

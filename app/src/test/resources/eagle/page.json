@@ -1,0 +1,3 @@
+{"status":"success","data":{"data":[
+{"id":"A2","name":"Forêt + 1","ext":"png","size":2048,"btime":1700000000000,"mtime":1700000000123.75,"lastModified":"1700000000456","modificationTime":1700000000789,"width":640,"height":480,"folders":["F1","F2"],"tags":["épicéa"],"isDeleted":false,"palettes":[{"ratio":1}]},
+{"id":"A3"}],"total":5,"offset":1,"limit":2}}

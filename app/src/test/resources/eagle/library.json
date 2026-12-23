@@ -1,0 +1,3 @@
+{"status":"success","data":{"applicationVersion":"0.0.0","path":"X:\\Demo\\demo.library","name":"demo","modificationTime":1,
+"folders":[{"id":"F1","name":"Forêt","children":[{"id":"F2","name":"Firs","password":"","passwordTips":"","children":[]}]},
+{"id":"F3","name":"Locked","password":"demo-secret","passwordTips":"demo-hint","children":[{"id":"F4","name":"Inside"}]}],"smartFolders":[],"tagsGroups":[]}}
