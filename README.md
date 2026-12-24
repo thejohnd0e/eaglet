@@ -30,9 +30,10 @@
 - **Locked folders stay locked.** Eagle's API also returns files from password-protected folders. Eaglet hides them everywhere: in lists, counts, search and Trash.
 
 <p>
-<img src="design/screenshots/phone-grid.webp" width="32%" alt="The grid on a phone">
-<img src="design/screenshots/phone-sidebar.webp" width="32%" alt="The sidebar on a phone">
-<img src="design/screenshots/phone-viewer.webp" width="32%" alt="The viewer with its filmstrip">
+<img src="design/screenshots/phone-grid.webp" width="24%" alt="The grid on a phone">
+<img src="design/screenshots/phone-sidebar.webp" width="24%" alt="The sidebar on a phone">
+<img src="design/screenshots/phone-folders.webp" width="24%" alt="Choosing a folder for the selected files">
+<img src="design/screenshots/phone-viewer.webp" width="24%" alt="The viewer with its filmstrip">
 </p>
 
 ## Requirements
