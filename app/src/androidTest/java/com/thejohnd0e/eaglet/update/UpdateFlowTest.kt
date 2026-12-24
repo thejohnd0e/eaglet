@@ -83,6 +83,7 @@ class UpdateFlowTest {
         compose.onNodeWithContentDescription("More").performClick()
         compose.onNodeWithText("About Eaglet").performClick()
         compose.onNodeWithText("Version 0.2.0").assertIsDisplayed()
+        compose.onNodeWithText("eaglet-app.pages.dev").performScrollTo().assertIsDisplayed()
         compose.onNode(isToggleable() and hasText("Check automatically")).performScrollTo().assertIsToggleable().assertIsOn().performClick()
         assertEquals(false, prefs.auto)
         compose.onNodeWithText("Check for Updates").performScrollTo().performClick()

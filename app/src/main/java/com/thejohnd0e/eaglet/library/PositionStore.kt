@@ -14,7 +14,7 @@ import kotlinx.serialization.json.Json
 @Serializable
 enum class TileInfo { DIMENSIONS, SIZE, TAGS, RATING, MODIFIED, CREATED }
 
-/** The grid's view, common to all libraries. The defaults follow Eagle on the PC. */
+/** The preferences common to all libraries, mostly the grid's view. The defaults follow Eagle on the PC. */
 @Serializable
 data class ViewOptions(
     val showsName: Boolean = true,
@@ -30,6 +30,8 @@ data class ViewOptions(
     val showsSidebar: Boolean = true,
     /** On a wide screen the sidebar lies over the files and hides when they are touched. */
     val hidesSidebar: Boolean = false,
+    /** Files go to the trash without a question. */
+    val trashesAtOnce: Boolean = false,
 ) {
     val hasCaption: Boolean get() = showsName || showsInfo || showsAnnotation
 }

@@ -35,13 +35,13 @@ enum class TrashResult {
 class TrashOutcome(val result: TrashResult, val done: List<Item> = emptyList(), val failed: Item? = null)
 
 /**
- * The only place where Eaglet changes a library. Each confirmation by the owner means at most one write
+ * The only place where Eaglet changes a library. Each request of the owner means at most one write
  * per file. Files go one by one, and the first failed or unclear outcome stops the rest. Between the last
  * check and the write the library may still be switched on the PC: Eagle does not let a request name it.
  */
 class TrashController(
     private val session: LibrarySession,
-    private val now: () -> Long,
+    val now: () -> Long,
     /** How long undo is offered after a move, accessibility settings included. */
     val undoWindowMs: () -> Long = { UNDO_MS },
 ) {
@@ -50,7 +50,7 @@ class TrashController(
     private var last: Last? = null
 
     /**
-     * [items] are the items as the owner saw them in the confirmation. [isStopped] is checked between files,
+     * [items] are the items as the owner saw them when asking for it. [isStopped] is checked between files,
      * [onProgress] gets the number already moved.
      */
     suspend fun confirm(

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /download
+
+Sitemap: https://eaglet-app.pages.dev/sitemap.xml

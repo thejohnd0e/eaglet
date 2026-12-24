@@ -1,6 +1,7 @@
 package com.thejohnd0e.eaglet.connection
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasAnyAncestor
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import com.thejohnd0e.eaglet.eagle.EagleFailure
 import com.thejohnd0e.eaglet.gallery.Galleries
@@ -50,7 +52,8 @@ class ConnectionTest {
 
     private fun field(label: String, text: String) = compose.onNodeWithText(label).performScrollTo().performTextInput(text)
 
-    private fun click(text: String) = compose.onNodeWithText(text).performScrollTo().performClick()
+    /** Not a touch: the keyboard may still be opening after [field], and the button moves with it. */
+    private fun click(text: String) = compose.onNodeWithText(text).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
 
     private fun waitFor(text: String) {
         compose.waitUntil(5_000) { compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }

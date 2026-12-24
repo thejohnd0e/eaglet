@@ -43,7 +43,7 @@ class PositionStoreTest {
         assertEquals(saved, session { it.position(one) })
         assertEquals(Position(), session { it.position(two) })
         assertNull(session { it.position(one.copy(profileId = "other")) })
-        val view = ViewOptions(showsName = true, info = TileInfo.TAGS, subfolders = false)
+        val view = ViewOptions(showsName = false, info = TileInfo.TAGS, trashesAtOnce = true)
         assertEquals(ViewOptions(), session { it.view() })
         session { it.saveView(view) }
         assertEquals(view, session { it.view() })

@@ -5,6 +5,7 @@ package com.thejohnd0e.eaglet.update
  * tested on the JVM. The only place is the project's own GitHub releases.
  */
 object UpdateSources {
+    const val WEBSITE = "https://eaglet-app.pages.dev"
     const val REPOSITORY = "https://github.com/thejohnd0e/eaglet"
     const val ISSUES = "$REPOSITORY/issues"
     const val LICENSE = "$REPOSITORY/blob/master/LICENSE"

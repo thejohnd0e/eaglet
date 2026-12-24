@@ -10,7 +10,7 @@
 
 **Your Eagle library on a tablet or phone, straight from the PC at home.** Eaglet is a free Android app that shows the library open in [Eagle](https://eagle.cool) on your computer: the same sections, folders, sorting and rows of whole pictures, over your own Wi-Fi. No cloud, no account, no copy of the library on the device.
 
-[Download](https://github.com/thejohnd0e/eaglet/releases/latest) · [Set up](#set-up) · [Report an issue](https://github.com/thejohnd0e/eaglet/issues)
+[Website](https://eaglet-app.pages.dev) · [Download](https://github.com/thejohnd0e/eaglet/releases/latest) · [Set up](#set-up) · [Report an issue](https://github.com/thejohnd0e/eaglet/issues)
 
 ![Eaglet on a tablet: Eagle's sidebar on the left, rows of whole pictures on the right](design/screenshots/tablet.webp)
 
@@ -23,7 +23,7 @@
 - **Search, filters, sorting.** Search by name or tag, filter by file type and tags, and sort by the fields Eagle has: date added, modified or created, title, extension, size, dimensions, rating, duration, or at random.
 - **Viewer.** Swipe through the current selection with a filmstrip below, pinch or double-tap to zoom, see the tags, size and dimensions.
 - **Every file type.** Pictures open in full. For PSD, video, fonts and everything else the device cannot show, Eaglet displays Eagle's cover and offers **Open With…**, which passes a temporary copy to another app.
-- **Trash with Undo.** Press and hold a tile to select files, move them to Eagle's trash after one confirmation, undo at once or restore them later from Trash. Nothing can be deleted for good from Eaglet.
+- **Trash with Undo.** Press and hold a tile to select files, move them to Eagle's trash after one confirmation, undo at once or restore them later from Trash. The confirmation can be turned off in **Preferences**. Nothing can be deleted for good from Eaglet.
 - **Switching libraries.** Pick another library from the shared folder; Eagle on the computer switches to it as well.
 - **Updates from GitHub.** Eaglet checks this repository's releases, downloads the new APK, verifies its SHA-256 and signature, and asks before installing. It can be turned off in **About Eaglet**.
 - **Locked folders stay locked.** Eagle's API also returns files from password-protected folders. Eaglet hides them everywhere: in lists, counts, search and Trash.
@@ -101,7 +101,7 @@ It is worth reserving the PC's address in the router, so that it does not change
 - Eagle serves its API over plain HTTP and expects the token in the request. Use Eaglet only in a network you trust.
 - The token and the password are encrypted with the Android Keystore, left out of backups and never logged. The connection screen cannot be captured in a screenshot.
 - Small previews are cached on the device under names that say nothing about your files. Copies made for other apps are deleted after a day. **Forget connection** removes everything.
-- The only thing Eaglet ever changes in a library is the trash state of the files you confirm. Each request is sent once and checked by reading the file again; if the outcome is unclear, Eaglet stops and says so instead of retrying.
+- The only thing Eaglet ever changes in a library is the trash state of the files you choose. Each request is sent once and checked by reading the file again; if the outcome is unclear, Eaglet stops and says so instead of retrying.
 
 ## Known limits
 
@@ -124,6 +124,10 @@ The tests use a fake Eagle and a fake share and need neither Eagle nor a network
 ### Release builds
 
 `assembleRelease` is signed only from the environment variables `EAGLET_KEYSTORE_FILE`, `EAGLET_KEYSTORE_PASSWORD`, `EAGLET_KEY_ALIAS` and `EAGLET_KEY_PASSWORD`; without them it stops instead of falling back to a debug key. Pushing a tag `v<versionName>` runs [`release.yml`](.github/workflows/release.yml), which signs with repository secrets and publishes the APK with `SHA256SUMS.txt`; a tag with a hyphen (`v0.3.0-beta1`) becomes a pre-release. Raise `versionCode` for every release.
+
+### Website
+
+[eaglet-app.pages.dev](https://eaglet-app.pages.dev) is the folder `site/`: one static page and a redirect to the newest APK on Cloudflare Pages. `npx wrangler pages dev public` in that folder serves it locally.
 
 ## Built with
 

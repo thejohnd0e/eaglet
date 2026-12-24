@@ -8,10 +8,13 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -60,6 +63,7 @@ class TrashFlowTest {
     )
     private val galleries = Galleries(session)
     private var window = 60_000L
+    private var clock: () -> Long = System::currentTimeMillis
 
     @After
     fun cleanUp() = galleries.delete()
@@ -73,7 +77,7 @@ class TrashFlowTest {
     }
 
     private fun launchGrid(wait: String = "N0.png", isEnabled: Boolean = true) {
-        val trash = if (isEnabled) TrashController(session, System::currentTimeMillis) { window } else null
+        val trash = if (isEnabled) TrashController(session, { clock() }) { window } else null
         compose.setContent { EagletApp(session, galleries.exports, trash) { galleries.create().also { gallery = it } } }
         waitUntil { compose.onAllNodesWithContentDescription(wait).fetchSemanticsNodes().isNotEmpty() }
     }
@@ -128,6 +132,63 @@ class TrashFlowTest {
         compose.onNodeWithText("N1").assertIsDisplayed()
         assertEquals(listOf("I1" to true, "I1" to false), eagle.writes)
         assertEquals(0, count("Undo"))
+    }
+
+    private fun trashAtOnce() {
+        compose.onNodeWithContentDescription("More").performClick()
+        compose.onNodeWithText("Preferences").performClick()
+        compose.onNode(isToggleable() and hasText("Move to Trash without asking")).assertIsOff().performClick().assertIsOn()
+        compose.onNodeWithText("Close").performClick()
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun withoutAskingTheFileGoesAtOnceAndUndoReturnsIt() {
+        launchGrid()
+        trashAtOnce()
+        tap("N1.png")
+        waitText("2 of 3")
+        compose.onNodeWithText("Move to Trash").performClick()
+        waitText("Moved to Eagle Trash")
+        waitText("2 of 2")
+        assertEquals(0, count("Move to Eagle Trash?"))
+        compose.onNodeWithText("Undo").performClick()
+        waitText("2 of 3")
+        assertEquals(listOf("I1" to true, "I1" to false), eagle.writes)
+    }
+
+    /** The button stays under the finger while the next file takes the place of the deleted one. */
+    @Test
+    fun withoutAskingADoubleTapTakesOneFile() {
+        var now = 1_000L
+        clock = { now }
+        launchGrid()
+        trashAtOnce()
+        tap("N0.png")
+        waitText("1 of 3")
+        compose.onNodeWithText("Move to Trash").performClick()
+        waitText("1 of 2")
+        now += 300
+        compose.onNodeWithText("Move to Trash").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf("I0" to true), eagle.writes)
+        now += 300
+        compose.onNodeWithText("Move to Trash").performClick()
+        waitText("1 of 1")
+        assertEquals(listOf("I0" to true, "I1" to true), eagle.writes)
+    }
+
+    @Test
+    fun withoutAskingSeveralFilesGoAndTheChecksStay() {
+        launchGrid()
+        trashAtOnce()
+        hold("N0.png")
+        tap("N1.png")
+        tap("N2.png")
+        eagle.beforeWrite = { if (eagle.writes.size == 2) { eagle.writeResult = WriteResult.REJECTED; eagle.applies = false } }
+        compose.onNodeWithText("Move to Trash").performClick()
+        waitText("Moved to Trash: 1 of 3.")
+        assertEquals(2, eagle.writes.size)
     }
 
     @Test

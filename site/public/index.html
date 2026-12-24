@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eaglet: your Eagle library on an Android tablet or phone</title>
+<meta name="description" content="Free Android app that shows the Eagle library open on your Windows PC on a tablet or phone, over your own Wi-Fi: the same folders, sorting and rows of whole pictures. Open source, no cloud, no account.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://eaglet-app.pages.dev/">
+<meta property="og:title" content="Eaglet: your Eagle library, away from the desk">
+<meta property="og:description" content="Browse the Eagle library on your PC from an Android tablet or phone. Free and open source.">
+<meta property="og:image" content="https://eaglet-app.pages.dev/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#A2D9FF">
+<link rel="icon" href="/img/mark.svg">
+<link rel="canonical" href="https://eaglet-app.pages.dev/">
+<link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Eaglet", "operatingSystem": "Android 8.0+", "applicationCategory": "MultimediaApplication", "description": "Shows the Eagle library open on your Windows PC on an Android tablet or phone over your own Wi-Fi.", "url": "https://eaglet-app.pages.dev/", "downloadUrl": "https://eaglet-app.pages.dev/download", "image": "https://eaglet-app.pages.dev/img/share.jpg", "license": "https://github.com/thejohnd0e/eaglet/blob/master/LICENSE", "sameAs": "https://github.com/thejohnd0e/eaglet", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<style>
+@font-face{font-family:Archivo;src:url(/fonts/archivo-latin.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{--sky:#A2D9FF;--ink:#18191C;--dusk:#254259;--cloud:#EAF3FA;--soft:#4B5661;--pad:clamp(20px,5vw,72px)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:#fff;color:var(--ink);font:400 18px/1.55 Archivo,system-ui,sans-serif}
+h1,h2,h3,p{margin:0}
+h2{font-size:clamp(32px,4.4vw,60px);font-weight:750;font-stretch:108%;line-height:1.04;letter-spacing:-.025em;text-wrap:balance}
+h3{font-size:20px;font-weight:700;line-height:1.3}
+p{max-width:62ch;text-wrap:pretty}
+a{color:inherit;text-underline-offset:.2em}
+img{display:block;max-width:100%;height:auto}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1320px;margin-inline:auto;padding-inline:var(--pad)}
+
+.top{background:linear-gradient(var(--sky) calc(100% - 260px),#fff calc(100% - 260px))}
+.bar{display:flex;align-items:center;gap:28px;padding-block:22px}
+.bar strong{display:flex;align-items:center;gap:10px;margin-right:auto;font-size:22px;font-weight:750}
+.bar img{width:36px;height:36px;border-radius:9px}
+.pitch{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,1fr);gap:clamp(28px,5vw,80px);align-items:end;padding-block:clamp(20px,4vh,48px) clamp(32px,5vh,56px)}
+.fit{container-type:inline-size}
+/* Three lines of one width at one height: the letters stretch as pictures do in Eagle's rows. */
+h1{font-size:calc(100cqi/6.24);font-weight:800;line-height:.96;letter-spacing:-.02em;white-space:nowrap}
+h1 span{display:block}
+h1 span:nth-child(1){font-stretch:121.5%}
+h1 span:nth-child(2){font-stretch:103.6%}
+h1 span:nth-child(3){font-stretch:95%}
+.lead{font-size:clamp(18px,1.6vw,22px);line-height:1.45}
+.get{display:inline-block;margin-top:24px;padding:18px 28px;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;font-size:19px;line-height:1.2;text-decoration:none}
+.get:hover{background:var(--dusk)}
+.note{margin-top:14px;font-size:16px}
+
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);height:clamp(420px,66vh,680px);border:12px solid #0B0C0E;border-radius:26px;background:var(--ink);color:#F7F8FA;overflow:hidden;font-size:15px;line-height:1.35}
+.app :focus-visible{outline-color:var(--sky);outline-offset:-3px}
+.side{background:#262930;padding:14px 8px;overflow:auto}
+.side p{padding:4px 12px 12px;font-weight:650;font-size:17px}
+.side button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 12px;border:0;border-radius:8px;background:none;color:#D5D8DF;font:inherit;text-align:left;cursor:pointer}
+.side button:hover{background:#30343C}
+.side button[aria-pressed=true]{background:var(--dusk);color:var(--sky)}
+.side b{margin-left:auto;font-weight:400;color:#B7BBC5}
+.side svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;flex:none}
+.files{display:flex;flex-direction:column;min-width:0;min-height:0}
+.tools{display:flex;align-items:center;gap:20px;padding:12px 16px 10px}
+.tools p{margin-right:auto;font-weight:650;font-size:17px}
+.tools p span{display:block;font-weight:400;font-size:14px;color:#B7BBC5}
+.tools label{display:flex;align-items:center;gap:12px;color:#B7BBC5}
+.tools input{width:clamp(120px,16vw,220px);height:32px;margin:0;accent-color:var(--sky);cursor:pointer}
+.grid{flex:1;min-height:0;display:flex;flex-wrap:wrap;align-content:flex-start;gap:10px;padding:2px 12px 12px;overflow:hidden}
+@media (hover:hover){.grid{overflow-y:auto;scrollbar-color:#4A4F5A transparent}}
+.grid::after{content:"";flex:900 1 0}
+.tile{flex:var(--r) 1 calc(var(--r)*var(--h,140)*1px);min-width:0;margin:0;text-align:center}
+.tile[hidden]{display:none}
+.tile img{width:100%;aspect-ratio:var(--r);border-radius:4px;background:#262930}
+.tile figcaption{padding:6px 2px 4px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile span{display:block;color:#B7BBC5}
+.hint{margin:16px 0 0;font-size:16px;color:var(--soft)}
+
+section{padding-block:clamp(72px,10vw,140px)}
+.same .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,7vw,110px);align-items:center}
+.same h2+p{margin-top:22px;font-size:20px}
+dl{margin:40px 0 0;display:grid;gap:22px}
+dt{font-weight:700;font-size:19px}
+dd{margin:4px 0 0;color:var(--soft);max-width:54ch}
+.phones{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,28px);align-items:start}
+.phones img{border:7px solid #0B0C0E;border-radius:30px}
+.phones img+img{margin-top:64px}
+
+.look{background:#0F1012;color:#F7F8FA}
+.look .text{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px clamp(40px,7vw,110px);align-items:end;margin-bottom:clamp(36px,5vw,64px)}
+.look p{font-size:20px;color:#CDD2DB}
+.look img{width:100%;border-radius:14px;outline:1px solid #30343C}
+
+.care .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(48px,8vw,130px)}
+.care h2~p{margin-top:18px;font-size:20px}
+.care ul{margin:0;padding:clamp(24px,3vw,40px);list-style:none;background:var(--cloud);border-radius:18px;display:grid;gap:22px;align-content:start}
+.care li p{margin-top:4px;color:var(--soft)}
+
+.setup{background:var(--sky)}
+.setup .intro{margin-top:20px;font-size:20px}
+.setup ol{list-style:none;margin:48px 0 0;padding:0;counter-reset:s;display:grid;gap:36px}
+.setup li{counter-increment:s;display:grid;grid-template-columns:72px minmax(0,1fr) minmax(0,1.25fr);gap:12px 32px;align-items:start}
+.setup li::before{content:counter(s);font-size:64px;font-weight:800;line-height:.86;letter-spacing:-.04em}
+.setup li h3{font-size:24px}
+.setup li :is(p,pre){grid-column:3}
+.setup pre{margin:0;padding:18px 20px;background:var(--ink);color:#E6EDF5;border-radius:10px;font:15px/1.6 ui-monospace,Consolas,monospace;overflow-x:auto}
+.setup .get{margin-top:48px}
+.setup .note a{font-weight:650}
+
+.ask .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:40px clamp(40px,7vw,110px);align-items:start}
+details{border-top:1px solid #CBD6DF}
+details:last-of-type{border-bottom:1px solid #CBD6DF}
+summary{padding:20px 40px 20px 0;font-weight:650;font-size:20px;line-height:1.35;cursor:pointer;list-style:none;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";position:absolute;right:8px;top:27px;width:10px;height:10px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg)}
+details[open] summary::after{transform:translateY(5px) rotate(225deg)}
+details p{padding-bottom:22px;color:var(--soft)}
+
+footer{background:var(--ink);color:#B7BBC5;padding-block:48px;font-size:16px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:20px 48px;justify-content:space-between}
+footer nav{display:flex;flex-wrap:wrap;gap:10px 28px}
+footer a{color:#fff}
+footer :focus-visible,.look :focus-visible{outline-color:var(--sky)}
+
+@media (max-width:900px){
+ .pitch,.same .wrap,.look .text,.care .wrap,.ask .wrap{grid-template-columns:minmax(0,1fr)}
+ .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:min(620px,82vh);border-width:8px;border-radius:22px}
+ .side{display:flex;gap:6px;padding:8px;overflow-x:auto}
+ .side p{display:none}
+ .side button{width:auto;flex:none;min-height:44px}
+ .side b{margin-left:2px}
+ .setup li{grid-template-columns:48px minmax(0,1fr)}
+ .setup li::before{font-size:48px}
+ .setup li :is(p,pre){grid-column:1/-1}
+}
+@media (max-width:520px){
+ .bar{gap:20px}
+ .bar a[href="#questions"]{display:none}
+ .tools label span{display:none}
+ .tile figcaption{font-size:12px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="wrap">
+  <div class="bar"><strong><img src="/img/mark.svg" alt="" width="36" height="36">Eaglet</strong><a href="#setup">Set up</a><a href="#questions">Questions</a><a href="https://github.com/thejohnd0e/eaglet">GitHub</a></div>
+  <div class="pitch">
+   <div class="fit"><h1><span>Your Eagle </span><span>library, away </span><span>from the desk</span></h1></div>
+   <div>
+    <p class="lead">Eaglet shows the library that is open in <a href="https://eagle.cool">Eagle</a> on your PC on an Android tablet or phone, over your own Wi-Fi. No cloud, no account, nothing to export.</p>
+    <a class="get" href="/download">Download for Android</a>
+    <p class="note">Free and open source. Needs Android 8.0 or newer and Eagle on Windows.</p>
+   </div>
+  </div>
+  <div class="app" role="group" aria-label="A working sample of the Eaglet grid">
+   <div class="side">
+     <p>Design ideas</p>
+     <button type="button" aria-pressed="true" data-show=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>All<b>24</b></button>
+     <button type="button" aria-pressed="false" data-show="landscapes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h6l2 2.5h10v10H3z"/></svg>Landscapes<b>9</b></button>
+     <button type="button" aria-pressed="false" data-show="posters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h6l2 2.5h10v10H3z"/></svg>Posters<b>4</b></button>
+     <button type="button" aria-pressed="false" data-show="patterns"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h6l2 2.5h10v10H3z"/></svg>Patterns<b>6</b></button>
+     <button type="button" aria-pressed="false" data-show="textures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h6l2 2.5h10v10H3z"/></svg>Textures<b>5</b></button>
+   </div>
+   <div class="files">
+    <div class="tools"><p id="title" aria-live="polite">All<span>24 items</span></p><label><span>Thumbnail size</span><input id="size" type="range" min="90" max="330" value="140" aria-label="Thumbnail size"></label></div>
+    <div class="grid" id="grid">
+     <figure class="tile" data-folder="landscapes" style="--r:1.778"><img src="/img/demo/blue-hour.webp" width="782" height="440" alt="" loading="eager"><figcaption>Blue hour.jpg<span>1600 × 900</span></figcaption></figure>
+     <figure class="tile" data-folder="landscapes" style="--r:1.290"><img src="/img/demo/red-ridges.webp" width="568" height="440" alt="" loading="eager"><figcaption>Red ridges.jpg<span>800 × 620</span></figcaption></figure>
+     <figure class="tile" data-folder="posters" style="--r:0.727"><img src="/img/demo/nikko-poster.webp" width="320" height="440" alt="" loading="eager"><figcaption>Nikko poster.jpg<span>800 × 1100</span></figcaption></figure>
+     <figure class="tile" data-folder="patterns" style="--r:1.500"><img src="/img/demo/tiles-02.webp" width="660" height="440" alt="" loading="eager"><figcaption>Tiles 02.png<span>1500 × 1000</span></figcaption></figure>
+     <figure class="tile" data-folder="landscapes" style="--r:0.741"><img src="/img/demo/misty-forest.webp" width="326" height="440" alt="" loading="eager"><figcaption>Misty forest.jpg<span>800 × 1080</span></figcaption></figure>
+     <figure class="tile" data-folder="landscapes" style="--r:1.400"><img src="/img/demo/violet-peaks.webp" width="616" height="440" alt="" loading="eager"><figcaption>Violet peaks.jpg<span>1400 × 1000</span></figcaption></figure>
+     <figure class="tile" data-folder="textures" style="--r:0.786"><img src="/img/demo/underwater.webp" width="346" height="440" alt="" loading="eager"><figcaption>Underwater.jpg<span>1100 × 1400</span></figcaption></figure>
+     <figure class="tile" data-folder="posters" style="--r:0.800"><img src="/img/demo/sunset-gate.webp" width="352" height="440" alt="" loading="eager"><figcaption>Sunset gate.jpg<span>800 × 1000</span></figcaption></figure>
+     <figure class="tile" data-folder="landscapes" style="--r:2.368"><img src="/img/demo/morning-dunes.webp" width="1042" height="440" alt="" loading="eager"><figcaption>Morning dunes.jpg<span>1800 × 760</span></figcaption></figure>
+     <figure class="tile" data-folder="posters" style="--r:0.800"><img src="/img/demo/saturn.webp" width="352" height="440" alt="" loading="eager"><figcaption>Saturn.jpg<span>800 × 1000</span></figcaption></figure>
+     <figure class="tile" data-folder="landscapes" style="--r:1.765"><img src="/img/demo/winter-ridge.webp" width="776" height="440" alt="" loading="lazy"><figcaption>Winter ridge.jpg<span>1500 × 850</span></figcaption></figure>
+     <figure class="tile" data-folder="textures" style="--r:1.600"><img src="/img/demo/city-lights.webp" width="704" height="440" alt="" loading="lazy"><figcaption>City lights.jpg<span>1600 × 1000</span></figcaption></figure>
+     <figure class="tile" data-folder="patterns" style="--r:1.000"><img src="/img/demo/tiles-01.webp" width="440" height="440" alt="" loading="lazy"><figcaption>Tiles 01.png<span>1200 × 1200</span></figcaption></figure>
+     <figure class="tile" data-folder="patterns" style="--r:1.143"><img src="/img/demo/seigaiha.webp" width="503" height="440" alt="" loading="lazy"><figcaption>Seigaiha.jpg<span>800 × 700</span></figcaption></figure>
+     <figure class="tile" data-folder="landscapes" style="--r:2.222"><img src="/img/demo/copper-canyon.webp" width="978" height="440" alt="" loading="lazy"><figcaption>Copper canyon.jpg<span>2000 × 900</span></figcaption></figure>
+     <figure class="tile" data-folder="patterns" style="--r:1.000"><img src="/img/demo/paper-flowers.webp" width="440" height="440" alt="" loading="lazy"><figcaption>Paper flowers.jpg<span>800 × 800</span></figcaption></figure>
+     <figure class="tile" data-folder="textures" style="--r:1.474"><img src="/img/demo/marbled-paper.webp" width="648" height="440" alt="" loading="lazy"><figcaption>Marbled paper.png<span>1400 × 950</span></figcaption></figure>
+     <figure class="tile" data-folder="landscapes" style="--r:0.800"><img src="/img/demo/green-hills.webp" width="352" height="440" alt="" loading="lazy"><figcaption>Green hills.jpg<span>1200 × 1500</span></figcaption></figure>
+     <figure class="tile" data-folder="patterns" style="--r:0.976"><img src="/img/demo/arcs-and-circles.webp" width="429" height="440" alt="" loading="lazy"><figcaption>Arcs and circles.jpg<span>800 × 820</span></figcaption></figure>
+     <figure class="tile" data-folder="patterns" style="--r:0.667"><img src="/img/demo/tiles-03.webp" width="293" height="440" alt="" loading="lazy"><figcaption>Tiles 03.png<span>900 × 1350</span></figcaption></figure>
+     <figure class="tile" data-folder="posters" style="--r:0.741"><img src="/img/demo/jazz-side-a.webp" width="326" height="440" alt="" loading="lazy"><figcaption>Jazz, side A.jpg<span>800 × 1080</span></figcaption></figure>
+     <figure class="tile" data-folder="landscapes" style="--r:0.769"><img src="/img/demo/moon-over-the-pass.webp" width="338" height="440" alt="" loading="lazy"><figcaption>Moon over the pass.jpg<span>1000 × 1300</span></figcaption></figure>
+     <figure class="tile" data-folder="textures" style="--r:1.500"><img src="/img/demo/peach-light.webp" width="660" height="440" alt="" loading="lazy"><figcaption>Peach light.jpg<span>1500 × 1000</span></figcaption></figure>
+     <figure class="tile" data-folder="textures" style="--r:0.760"><img src="/img/demo/agate.webp" width="334" height="440" alt="" loading="lazy"><figcaption>Agate.png<span>950 × 1250</span></figcaption></figure>
+    </div>
+   </div>
+  </div>
+  <p class="hint">Move the slider or pick a folder: the app does the same with your own pictures.</p>
+ </div>
+</header>
+
+<main>
+<section class="same">
+ <div class="wrap">
+  <div>
+   <h2>You already know how to use it</h2>
+   <p>All, Uncategorized, Untagged, Trash and your folder tree are on the left, whole pictures in rows on the right. The names are the ones Eagle uses.</p>
+   <dl>
+    <div><dt>Search, filter, sort</dt><dd>Find by name or tag, narrow down by file type, sort by date, title, size, dimensions, rating, duration, or shuffle.</dd></div>
+    <div><dt>Made for large libraries</dt><dd>The first pictures appear while the rest of the list is still being read. Eaglet returns to where you stopped in each library.</dd></div>
+    <div><dt>More than one library</dt><dd>Open another one from the tablet. Eagle on the PC switches to it too.</dd></div>
+   </dl>
+  </div>
+  <div class="phones"><img src="/img/phone-sidebar.webp" width="560" height="1250" loading="lazy" alt="The sidebar on a phone: All, Uncategorized, Untagged, Trash and a tree of six folders"><img src="/img/phone-grid.webp" width="560" height="1250" loading="lazy" alt="The grid on a phone: rows of whole pictures with names and dimensions"></div>
+ </div>
+</section>
+
+<section class="look">
+ <div class="wrap">
+  <div class="text">
+   <h2>Then look closer</h2>
+   <p>Swipe through the folder, jump along the filmstrip, pinch or double-tap to zoom. For PSD, video, fonts and other files Android cannot show, you see Eagle's cover and can open the file in another app.</p>
+  </div>
+  <picture><source media="(max-width:600px)" srcset="/img/phone-viewer.webp" width="560" height="1250"><img src="/img/tablet-viewer.webp" width="1600" height="1024" loading="lazy" alt="The viewer: a picture of red mountain ridges, a filmstrip of the folder and the buttons Previous, Info, Move to Trash and Next"></picture>
+ </div>
+</section>
+
+<section class="care">
+ <div class="wrap">
+  <div>
+   <h2>Clear out what you no longer need</h2>
+   <p>Hold a picture to select several, or delete the one you are viewing and the next one opens. Files go to Eagle's own Trash.</p>
+   <p>Undo right away, or restore them from Trash later. Eaglet cannot delete anything for good.</p>
+   <p>It asks before moving files. Going through hundreds? Turn the question off in Preferences.</p>
+  </div>
+  <ul>
+   <li><h3>It stays at home</h3><p>Eaglet connects to your computer and, to check for updates, to GitHub. No ads, analytics or trackers.</p></li>
+   <li><h3>Your files are only read</h3><p>A read-only shared folder is enough. The one thing Eaglet changes is what is in Eagle's Trash.</p></li>
+   <li><h3>Locked folders stay locked</h3><p>Files in password-protected folders are left out of lists, counts and search.</p></li>
+  </ul>
+ </div>
+</section>
+
+<section class="setup" id="setup">
+ <div class="wrap">
+  <h2>Set it up once</h2>
+  <p class="intro">Eagle gives Eaglet the list of files, and a shared Windows folder gives it the files themselves.</p>
+  <ol>
+   <li><h3>Copy the token from Eagle</h3><p>On the PC open Preferences, then Developer, and copy the API token.</p></li>
+   <li><h3>Share the folder with your libraries</h3><p>Share the folder that contains your <code>.library</code> folders. A separate Windows user that can only read is the safest choice. In PowerShell as administrator, with your own path:</p><pre tabindex="0"><code>$password = Read-Host "New password" -AsSecureString
+New-LocalUser -Name eaglet -Password $password `
+  -PasswordNeverExpires
+New-SmbShare -Name Eagle -Path D:\Eagle `
+  -ReadAccess "$env:COMPUTERNAME\eaglet"</code></pre></li>
+   <li><h3>Fill in the form in Eaglet</h3><p>Enter the PC's address, the token and the shared folder, then tap Check connection. If a step fails, Eaglet names it.</p></li>
+  </ol>
+  <a class="get" href="/download">Download Eaglet</a>
+  <p class="note"><a href="https://github.com/thejohnd0e/eaglet#set-up">Full guide with every field and error message</a></p>
+ </div>
+</section>
+
+<section class="ask" id="questions">
+ <div class="wrap">
+  <h2>Before you install</h2>
+  <div>
+   <details><summary>Does the PC have to be on?</summary><p>Yes, with Eagle running. Eaglet reads the library from it and keeps only small previews on the device.</p></details>
+   <details><summary>Does it work with Eagle on a Mac?</summary><p>No, only with Eagle on Windows.</p></details>
+   <details><summary>Is there a version for iPhone or iPad?</summary><p>No, Eaglet is an Android app.</p></details>
+   <details><summary>Which versions of Eagle does it support?</summary><p>It is developed and tested with Eagle 4.0.0, build 20260401. Browsing should work with other builds that have the same Web API. Moving files to Trash works only with builds on which it was checked; with any other, Eaglet refuses and says why.</p></details>
+   <details><summary>Can I edit tags, folders or ratings?</summary><p>No. Eaglet shows tags and other details, but the only change it makes is moving files to Trash and back.</p></details>
+   <details><summary>Can I use it away from home?</summary><p>It is made for the home network and accepts only private addresses, such as 192.168.0.5.</p></details>
+   <details><summary>Is it on Google Play?</summary><p>No, the APK comes from GitHub. Android asks once to allow installing it. Later versions install from inside Eaglet: it checks each file's SHA-256 and signature and asks you first.</p></details>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="wrap">
+  <p>Eaglet is an independent project under the <a href="https://github.com/thejohnd0e/eaglet/blob/master/LICENSE">MIT license</a>, not affiliated with the makers of Eagle. The pictures on this page were made for the demo.</p>
+  <nav aria-label="Project"><a href="https://github.com/thejohnd0e/eaglet">Source code</a><a href="https://github.com/thejohnd0e/eaglet/releases">All releases</a><a href="https://github.com/thejohnd0e/eaglet/issues">Report a problem</a></nav>
+ </div>
+</footer>
+<script>
+const grid = document.getElementById('grid'), title = document.getElementById('title');
+const size = document.getElementById('size');
+const resize = () => grid.style.setProperty('--h', size.value);
+size.value = innerWidth < 700 ? 110 : 140;
+size.addEventListener('input', resize);
+resize();
+const sections = document.querySelectorAll('[data-show]');
+sections.forEach(button => button.addEventListener('click', () => {
+  sections.forEach(other => other.setAttribute('aria-pressed', other === button));
+  let count = 0;
+  grid.querySelectorAll('.tile').forEach(tile => {
+    tile.hidden = button.dataset.show !== '' && tile.dataset.folder !== button.dataset.show;
+    if (!tile.hidden) count++;
+  });
+  title.innerHTML = `${button.childNodes[1].textContent}<span>${count} items</span>`;
+  grid.scrollTop = 0;
+}));
+</script>
+</body>
+</html>

@@ -596,6 +596,9 @@ class GalleryTest {
         launchApp()
         waitText("one · 1 item")
         menu("More", "Preferences")
+        // Without the trash there is nothing to ask about.
+        assertEquals(0, compose.onAllNodesWithText("Move to Trash without asking").fetchSemanticsNodes().size)
+        compose.onNodeWithText("Connection").performClick()
         waitText("Connect to Eagle")
         back()
         waitText("one · 1 item")

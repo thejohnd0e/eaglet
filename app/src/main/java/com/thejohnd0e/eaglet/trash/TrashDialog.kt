@@ -79,8 +79,16 @@ class TrashViewModel(
     @Volatile
     private var isStopped = false
 
+    private var movedAt: Long? = null
+
+    /** Asks the owner, or goes on at once when the preferences say so. The checks before each write are the same. */
     fun ask(ref: SessionRef, items: List<Item>, fromViewer: Boolean) {
-        if (mutableStep.value !is TrashStep.Busy && items.isNotEmpty()) mutableStep.value = TrashStep.Asking(ref, items, fromViewer)
+        if (mutableStep.value is TrashStep.Busy || items.isEmpty()) return
+        val isAtOnce = gallery.ui.value.view.trashesAtOnce
+        // The viewer already shows the next file under the same button: the second tap of a double tap is not meant for it.
+        if (isAtOnce && fromViewer && movedAt?.let { controller.now() - it in 0 until DOUBLE_TAP_MS } == true) return
+        mutableStep.value = TrashStep.Asking(ref, items, fromViewer)
+        if (isAtOnce) confirm()
     }
 
     /** An operation that has begun cannot be dismissed: the reply comes first. */
@@ -103,7 +111,10 @@ class TrashViewModel(
                 mutableStep.value = TrashStep.Busy(it, total, isUndo = false)
             }
             val moved = outcome.done
-            if (moved.isNotEmpty()) gallery.drop(moved)
+            if (moved.isNotEmpty()) {
+                movedAt = controller.now()
+                gallery.drop(moved)
+            }
             if (outcome.result != TrashResult.DONE) gallery.refresh()
             mutableStep.value = when (outcome.result) {
                 TrashResult.DONE -> if (moved.isEmpty()) null else TrashStep.Undoable(asked.ref, moved, asked.fromViewer)
@@ -224,6 +235,10 @@ class TrashViewModel(
         TrashResult.UNSUPPORTED -> R.string.trash_unsupported
         TrashResult.UNKNOWN -> R.string.trash_unknown
         else -> R.string.trash_refused
+    }
+
+    private companion object {
+        const val DOUBLE_TAP_MS = 500L
     }
 }
 

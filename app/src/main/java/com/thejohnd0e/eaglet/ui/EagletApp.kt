@@ -110,6 +110,7 @@ private fun Gallery(
     val viewer = viewModel { ViewerViewModel(gallery) }
     val ui by gallery.ui.collectAsStateWithLifecycle()
     val viewing by viewer.ui.collectAsStateWithLifecycle()
+    var isPreferences by rememberSaveable { mutableStateOf(false) }
     when {
         ui.ref != state.ref -> Waiting()
         viewing.item != null && viewing.ref == state.ref -> ViewerScreen(
@@ -124,7 +125,7 @@ private fun Gallery(
         else -> GalleryScreen(
             vm = gallery,
             onOpen = viewer::open,
-            onSettings = connection::edit,
+            onSettings = { isPreferences = true },
             onForget = connection::forget,
             onAbout = onAbout,
             onTrash = removal?.let { { items -> it.ask(state.ref, items, fromViewer = false) } },
@@ -132,6 +133,18 @@ private fun Gallery(
             bin = removal?.let {
                 { navigation, onBack -> TrashScreen(it, state, gallery.media, ui.view, navigation, onBack) }
             },
+        )
+    }
+    if (isPreferences) {
+        PreferencesDialog(
+            view = ui.view,
+            hasTrash = removal != null,
+            onChange = gallery::view,
+            onConnection = {
+                isPreferences = false
+                connection.edit()
+            },
+            onClose = { isPreferences = false },
         )
     }
     // An update does not interrupt viewing.

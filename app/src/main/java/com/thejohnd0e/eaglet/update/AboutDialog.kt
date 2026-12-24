@@ -8,12 +8,10 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -21,12 +19,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -38,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thejohnd0e.eaglet.R
+import com.thejohnd0e.eaglet.ui.SwitchRow
 
 /** The version, a check for updates with its settings, and links to the project. */
 @Composable
@@ -56,6 +53,7 @@ fun AboutDialog(updater: Updater, onClose: () -> Unit) {
                 SwitchRow(R.string.update_auto, R.string.update_auto_note, auto, updater::setAuto)
                 SwitchRow(R.string.update_beta, R.string.update_beta_note, beta, updater::setBeta)
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                Link(R.string.about_website, UpdateSources.WEBSITE)
                 Link(R.string.about_github, UpdateSources.REPOSITORY)
                 Link(R.string.about_issues, UpdateSources.ISSUES)
                 Link(R.string.about_license, UpdateSources.LICENSE)
@@ -102,19 +100,6 @@ private fun Check(updater: Updater, check: UpdateCheck) {
             }
         }
     }
-}
-
-@Composable
-private fun SwitchRow(@StringRes title: Int, @StringRes note: Int, isOn: Boolean, onChange: (Boolean) -> Unit) = Row(
-    Modifier.fillMaxWidth().toggleable(isOn, role = Role.Switch, onValueChange = onChange).padding(vertical = 8.dp),
-    Arrangement.spacedBy(12.dp),
-    Alignment.CenterVertically,
-) {
-    Column(Modifier.weight(1f)) {
-        Text(stringResource(title), color = MaterialTheme.colorScheme.onSurface)
-        Text(stringResource(note), style = MaterialTheme.typography.bodySmall)
-    }
-    Switch(checked = isOn, onCheckedChange = null)
 }
 
 /** The address is also written under the title: a device may have no browser. */
