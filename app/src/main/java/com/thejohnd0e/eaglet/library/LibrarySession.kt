@@ -75,7 +75,7 @@ data class LibraryChoice(val path: String, val name: String, val isCurrent: Bool
 enum class SwitchResult {
     DONE,
 
-    /** Files are being deleted or restored: that has to finish first. */
+    /** Files are being changed: that has to finish first. */
     BUSY,
 
     /** Eagle refused, the library is the same. */

@@ -92,7 +92,7 @@ private fun shown(result: MediaResult): Shown = when (result) {
 
 /** Actions whose handler is `null` are not shown. */
 @Composable
-fun ViewerScreen(vm: ViewerViewModel, onReturn: (String) -> Unit, onExternal: ((Item) -> Unit)?, onTrash: ((Item) -> Unit)?) {
+fun ViewerScreen(vm: ViewerViewModel, onReturn: (String) -> Unit, onExternal: ((Item) -> Unit)?, onTrash: ((Item) -> Unit)?, onFile: ((Item) -> Unit)?) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val item = ui.item ?: return
     val ref = ui.ref ?: return
@@ -113,7 +113,7 @@ fun ViewerScreen(vm: ViewerViewModel, onReturn: (String) -> Unit, onExternal: ((
             topBar = { if (showsPanels) TopPanel(ui, { onReturn(item.id) }, { showsPanels = false }) },
             bottomBar = {
                 if (showsPanels) {
-                    BottomPanel(vm, ui, ref, item, results[item.id], { showsInfo = true }, onExternal?.let { { it(item) } }, onTrash?.let { { it(item) } })
+                    BottomPanel(vm, ui, ref, item, results[item.id], { showsInfo = true }, onExternal?.let { { it(item) } }, onTrash?.let { { it(item) } }, onFile?.let { { it(item) } })
                 }
             },
         ) { padding ->
@@ -264,6 +264,7 @@ private fun BottomPanel(
     onInfo: () -> Unit,
     onExternal: (() -> Unit)?,
     onTrash: (() -> Unit)?,
+    onFile: (() -> Unit)?,
 ) = Column(
     Modifier.fillMaxWidth().background(ViewerBackground.copy(alpha = 0.7f))
         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)),
@@ -291,6 +292,7 @@ private fun BottomPanel(
         if (onExternal != null && (!isPhoto(item.ext) || result == Shown.NO_PREVIEW)) {
             Tool(R.drawable.ic_external, stringResource(R.string.action_open_in), onClick = onExternal)
         }
+        if (onFile != null) Tool(R.drawable.ic_to_folder, stringResource(R.string.action_folder), onClick = onFile)
         if (onTrash != null) {
             Tool(R.drawable.ic_trash, stringResource(R.string.action_trash), color = MaterialTheme.colorScheme.error, onClick = onTrash)
         }

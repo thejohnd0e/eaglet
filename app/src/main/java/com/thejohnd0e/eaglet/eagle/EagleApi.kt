@@ -30,14 +30,17 @@ interface EagleApi {
     /** The version and build of Eagle on the PC. */
     suspend fun build(): EagleBuild
 
-    /** The only change made in Eagle. It is sent exactly once; failures are returned, not thrown. */
+    /** Like every change made in Eagle, it is sent exactly once; failures are returned, not thrown. */
     suspend fun setDeleted(id: String, deleted: Boolean): WriteResult
+
+    /** Replaces the item's whole list of folders. */
+    suspend fun setFolders(id: String, folders: List<String>): WriteResult
 }
 
 data class EagleBuild(val version: String, val number: String)
 
 enum class WriteResult {
-    /** Eagle confirmed the change: for a write, it returned the same item with the wanted flag. */
+    /** Eagle confirmed the change: for a write, it returned the same item with the wanted value. */
     ACCEPTED,
 
     /** Eagle certainly changed nothing: it refused, or the request did not reach it. */

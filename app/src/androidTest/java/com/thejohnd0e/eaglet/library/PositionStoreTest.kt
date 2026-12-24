@@ -48,7 +48,12 @@ class PositionStoreTest {
         session { it.saveView(view) }
         assertEquals(view, session { it.view() })
         assertEquals(saved, session { it.position(one) })
+        session { it.saveRecentFolders(one, listOf("b", "a")) }
+        assertEquals(listOf("b", "a"), session { it.recentFolders(one) })
+        assertEquals(emptyList<String>(), session { it.recentFolders(two) })
+        assertEquals(saved, session { it.position(one) })
         session { it.clear() }
         assertNull(session { it.position(one) })
+        assertEquals(emptyList<String>(), session { it.recentFolders(one) })
     }
 }

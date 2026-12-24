@@ -1,4 +1,4 @@
-package com.thejohnd0e.eaglet.trash
+package com.thejohnd0e.eaglet.edit
 
 import com.thejohnd0e.eaglet.eagle.EagleException
 import com.thejohnd0e.eaglet.eagle.Item

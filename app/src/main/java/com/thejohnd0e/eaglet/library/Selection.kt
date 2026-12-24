@@ -51,6 +51,10 @@ fun Selection.within(tree: List<Folder>): Selection =
 fun findFolder(tree: List<Folder>, id: String): Folder? =
     tree.firstNotNullOfOrNull { if (it.id == id) it else findFolder(it.children, id) }
 
+/** The folders a file leaves when it is moved from here. Empty outside a folder: there it is only added to another one. */
+fun Selection.leaving(tree: List<Folder>): Set<String> =
+    folderId?.let { findFolder(tree, it) }?.let { if (subfolders) branch(it) else setOf(it.id) }.orEmpty()
+
 /** A pure function without the network. [items] must already be filtered by visibility. */
 fun select(items: List<Item>, tree: List<Folder>, query: Selection): List<Item> {
     val folders = query.folderId?.let { id -> findFolder(tree, id)?.let { if (query.subfolders) branch(it) else setOf(it.id) } ?: return emptyList() }

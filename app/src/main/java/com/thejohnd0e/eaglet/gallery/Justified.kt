@@ -113,6 +113,8 @@ internal fun JustifiedGrid(
     items: List<Item>,
     state: LazyGridState,
     view: ViewOptions,
+    /** `null` when tiles cannot be selected by drawing a finger over them. */
+    sweep: SweepState? = null,
     tile: @Composable (Item, TileSize) -> Unit,
 ) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val density = LocalDensity.current
@@ -142,7 +144,7 @@ internal fun JustifiedGrid(
         columns = PixelCells,
         state = state,
         contentPadding = PaddingValues(horizontal = side),
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().then(if (sweep == null) Modifier else Modifier.sweep(sweep, state, side)),
     ) {
         itemsIndexed(
             items,

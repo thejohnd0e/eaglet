@@ -103,6 +103,16 @@ class FakeEagle(var path: String = """X:\Demo\one.library""") : EagleApi {
         if (applies) items = items.map { if (it.id == id) it.copy(isDeleted = deleted) else it }
         return writeResult
     }
+
+    /** The same for the writes that changed folders. */
+    val filed = mutableListOf<Pair<String, List<String>>>()
+
+    override suspend fun setFolders(id: String, folders: List<String>): WriteResult {
+        filed += id to folders
+        beforeWrite()
+        if (applies) items = items.map { if (it.id == id) it.copy(folders = folders) else it }
+        return writeResult
+    }
 }
 
 /** A share where every folder is empty until an error is set. */

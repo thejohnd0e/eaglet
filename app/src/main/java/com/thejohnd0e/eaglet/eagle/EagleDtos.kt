@@ -22,6 +22,9 @@ internal data class PageRequestDto(val offset: Int, val limit: Int, val fields: 
 internal data class DeletedRequestDto(val id: String, val isDeleted: Boolean)
 
 @Serializable
+internal data class FoldersRequestDto(val id: String, val folders: List<String>)
+
+@Serializable
 internal data class SwitchRequestDto(val libraryPath: String)
 
 @Serializable

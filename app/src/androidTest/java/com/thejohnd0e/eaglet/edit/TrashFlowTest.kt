@@ -1,4 +1,4 @@
-package com.thejohnd0e.eaglet.trash
+package com.thejohnd0e.eaglet.edit
 
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
@@ -12,6 +12,7 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isToggleable
@@ -77,7 +78,7 @@ class TrashFlowTest {
     }
 
     private fun launchGrid(wait: String = "N0.png", isEnabled: Boolean = true) {
-        val trash = if (isEnabled) TrashController(session, { clock() }) { window } else null
+        val trash = if (isEnabled) EditController(session, { clock() }) { window } else null
         compose.setContent { EagletApp(session, galleries.exports, trash) { galleries.create().also { gallery = it } } }
         waitUntil { compose.onAllNodesWithContentDescription(wait).fetchSemanticsNodes().isNotEmpty() }
     }
@@ -87,6 +88,10 @@ class TrashFlowTest {
         compose.onNode(hasText(name) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected)).performClick()
         compose.waitForIdle()
     }
+
+    /** In the viewer it has a name; in the narrow selection bar it is only an icon. */
+    private fun trashButton() =
+        compose.onNode((hasText("Move to Trash") or hasContentDescription("Move to Trash")) and !hasAnyAncestor(isDialog()))
 
     private fun hold(tile: String) = compose.onNodeWithContentDescription(tile).performTouchInput { longClick() }
 
@@ -104,7 +109,7 @@ class TrashFlowTest {
     private fun waitText(text: String) = waitUntil { count(text) > 0 }
 
     private fun confirm(question: String = "will disappear from all folders") {
-        compose.onNodeWithText("Move to Trash").performClick()
+        trashButton().performClick()
         waitText(question)
         compose.onNode(hasText("Move to Trash") and hasAnyAncestor(isDialog())).performClick()
     }
@@ -112,7 +117,7 @@ class TrashFlowTest {
     @Test
     fun cancel() {
         launch("N1.png")
-        compose.onNodeWithText("Move to Trash").performClick()
+        trashButton().performClick()
         waitText("“N1.png” will disappear from all folders of the library “one”")
         compose.onNodeWithText("Cancel").performClick()
         compose.waitForIdle()
@@ -148,7 +153,7 @@ class TrashFlowTest {
         trashAtOnce()
         tap("N1.png")
         waitText("2 of 3")
-        compose.onNodeWithText("Move to Trash").performClick()
+        trashButton().performClick()
         waitText("Moved to Eagle Trash")
         waitText("2 of 2")
         assertEquals(0, count("Move to Eagle Trash?"))
@@ -166,14 +171,14 @@ class TrashFlowTest {
         trashAtOnce()
         tap("N0.png")
         waitText("1 of 3")
-        compose.onNodeWithText("Move to Trash").performClick()
+        trashButton().performClick()
         waitText("1 of 2")
         now += 300
-        compose.onNodeWithText("Move to Trash").performClick()
+        trashButton().performClick()
         compose.waitForIdle()
         assertEquals(listOf("I0" to true), eagle.writes)
         now += 300
-        compose.onNodeWithText("Move to Trash").performClick()
+        trashButton().performClick()
         waitText("1 of 1")
         assertEquals(listOf("I0" to true, "I1" to true), eagle.writes)
     }
@@ -186,7 +191,7 @@ class TrashFlowTest {
         tap("N1.png")
         tap("N2.png")
         eagle.beforeWrite = { if (eagle.writes.size == 2) { eagle.writeResult = WriteResult.REJECTED; eagle.applies = false } }
-        compose.onNodeWithText("Move to Trash").performClick()
+        trashButton().performClick()
         waitText("Moved to Trash: 1 of 3.")
         assertEquals(2, eagle.writes.size)
     }
@@ -214,7 +219,7 @@ class TrashFlowTest {
     @Test
     fun switchedLibraryClosesTheQuestion() {
         launch("N1.png")
-        compose.onNodeWithText("Move to Trash").performClick()
+        trashButton().performClick()
         waitText("Move to Eagle Trash?")
         eagle.path = """X:\Demo\two.library"""
         runBlocking { session.retry() }
@@ -330,11 +335,11 @@ class TrashFlowTest {
     fun noTrashWithoutConnection() {
         launchGrid()
         hold("N0.png")
-        compose.onNodeWithText("Move to Trash").assertIsEnabled()
+        trashButton().assertIsEnabled()
         eagle.failure = EagleFailure.TIMEOUT
         runBlocking { session.retry() }
         waitText("Connection lost")
-        compose.onNodeWithText("Move to Trash").assertIsNotEnabled()
+        trashButton().assertIsNotEnabled()
         eagle.failure = null
         eagle.path = """X:\Demo\two.library"""
         runBlocking { session.retry() }

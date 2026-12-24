@@ -80,6 +80,18 @@ class HttpEagleApiTest {
         assertEquals("""{"id":"A1","isDeleted":true}""", request.body!!.utf8())
     }
 
+    @Test
+    fun foldersRequestContract() {
+        repeat(2) { reply("""{"status":"success","data":{"id":"A1","folders":["f2","f1"]}}""") }
+        reply("""{"status":"success","data":{"id":"A1"}}""")
+        assertEquals(WriteResult.ACCEPTED, call { setFolders("A1", listOf("f1", "f2")) })
+        val request = server.takeRequest()
+        assertEquals("/api/v2/item/update", request.url.encodedPath)
+        assertEquals("""{"id":"A1","folders":["f1","f2"]}""", request.body!!.utf8())
+        assertEquals(WriteResult.UNKNOWN, call { setFolders("A1", listOf("f1")) })
+        assertEquals(WriteResult.UNKNOWN, call { setFolders("A1", listOf("f1")) })
+    }
+
     /** Eagle 4.0.0 does not return an item in the trash even by ID. */
     @Test
     fun trashedItemIsNotReturned() {

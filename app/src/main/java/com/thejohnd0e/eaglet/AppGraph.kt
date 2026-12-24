@@ -19,7 +19,7 @@ import com.thejohnd0e.eaglet.media.ExportStore
 import com.thejohnd0e.eaglet.media.MediaLoader
 import com.thejohnd0e.eaglet.media.PreviewCache
 import com.thejohnd0e.eaglet.smb.SmbjShare
-import com.thejohnd0e.eaglet.trash.TrashController
+import com.thejohnd0e.eaglet.edit.EditController
 import com.thejohnd0e.eaglet.update.HttpUpdateNetwork
 import com.thejohnd0e.eaglet.update.PackageApkCheck
 import com.thejohnd0e.eaglet.update.SharedUpdatePrefs
@@ -51,15 +51,15 @@ class AppGraph(context: Context) {
 
     val exports: ExportStore by lazy { ExportStore(session, File(app.cacheDir, "exports")) }
 
-    /** Writes only to the Eagle builds in [TrashController.verifiedBuilds]. */
-    val trash by lazy { TrashController(session, SystemClock::elapsedRealtime, ::undoWindowMs) }
+    /** Writes only to the Eagle builds in [EditController.verifiedBuilds]. */
+    val trash by lazy { EditController(session, SystemClock::elapsedRealtime, ::undoWindowMs) }
 
     /** Undo stays longer for an owner whose accessibility settings ask for more time. */
     private fun undoWindowMs(): Long {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return TrashController.UNDO_MS
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return EditController.UNDO_MS
         val content = AccessibilityManager.FLAG_CONTENT_CONTROLS or AccessibilityManager.FLAG_CONTENT_TEXT
         return app.getSystemService(AccessibilityManager::class.java)
-            .getRecommendedTimeoutMillis(TrashController.UNDO_MS.toInt(), content).toLong()
+            .getRecommendedTimeoutMillis(EditController.UNDO_MS.toInt(), content).toLong()
     }
 
     val updater by lazy {

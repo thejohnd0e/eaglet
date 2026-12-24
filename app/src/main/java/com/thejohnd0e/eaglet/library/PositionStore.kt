@@ -64,6 +64,19 @@ class PositionStore(private val store: DataStore<Preferences>) {
         }
     }
 
+    /** The folders files were last put into, the newest first. */
+    suspend fun recentFolders(key: SessionKey): List<String> = store.data.first()[key.preference(FOLDERS)]?.let {
+        try {
+            json.decodeFromString<List<String>>(it)
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+    }.orEmpty()
+
+    suspend fun saveRecentFolders(key: SessionKey, folders: List<String>) {
+        store.edit { it[key.preference(FOLDERS)] = json.encodeToString(folders) }
+    }
+
     suspend fun saveView(options: ViewOptions) {
         store.edit { it[VIEW] = json.encodeToString(options) }
     }
@@ -80,11 +93,12 @@ class PositionStore(private val store: DataStore<Preferences>) {
         store.edit { it.clear() }
     }
 
-    private fun SessionKey.preference() = stringPreferencesKey(
-        MessageDigest.getInstance("SHA-256").digest(storageId().toByteArray()).joinToString("") { "%02x".format(it) },
+    private fun SessionKey.preference(suffix: String = "") = stringPreferencesKey(
+        MessageDigest.getInstance("SHA-256").digest(storageId().toByteArray()).joinToString("") { "%02x".format(it) } + suffix,
     )
 
     private companion object {
+        const val FOLDERS = "-folders"
         val VIEW = stringPreferencesKey("view")
         val json = Json { ignoreUnknownKeys = true }
     }

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,7 +43,7 @@ import com.thejohnd0e.eaglet.library.CatalogPhase
 import com.thejohnd0e.eaglet.library.Unsorted
 import java.util.Locale
 
-private class FolderRow(val folder: Folder, val depth: Int)
+internal class FolderRow(val folder: Folder, val depth: Int)
 
 /**
  * Eagle's sidebar: the library, the sections and the folder tree without locked branches. A tap on a folder shows its
@@ -154,10 +155,10 @@ internal fun unsortedTitle(section: Unsorted) = when (section) {
 }
 
 /** Until loading ends the number would be wrong. As in Eagle, a zero is not shown. */
-private fun count(ui: GalleryState, value: Int) = if (ui.phase == CatalogPhase.LOADING) "…" else if (value == 0) "" else "%,d".format(Locale.US, value)
+internal fun count(ui: GalleryState, value: Int) = if (ui.phase == CatalogPhase.LOADING) "…" else if (value == 0) "" else "%,d".format(Locale.US, value)
 
 @Composable
-private fun Entry(
+internal fun Entry(
     name: String,
     icon: Int,
     count: String,
@@ -191,8 +192,15 @@ private fun Entry(
     }
     Icon(painterResource(icon), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     Text(name, Modifier.weight(1f).padding(start = 12.dp), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
-    Text(count, Modifier.padding(horizontal = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+    Text(
+        count,
+        Modifier.padding(horizontal = 8.dp).widthIn(max = 160.dp),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodySmall,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
-private fun flatten(tree: List<Folder>, expanded: Set<String>, depth: Int = 0): List<FolderRow> =
+internal fun flatten(tree: List<Folder>, expanded: Set<String>, depth: Int = 0): List<FolderRow> =
     tree.flatMap { listOf(FolderRow(it, depth)) + if (it.id in expanded) flatten(it.children, expanded, depth + 1) else emptyList() }

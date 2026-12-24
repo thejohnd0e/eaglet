@@ -2,6 +2,7 @@ package com.thejohnd0e.eaglet.gallery
 
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInHorizontally
@@ -44,6 +45,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
@@ -117,6 +119,7 @@ fun GalleryScreen(
     onAbout: (() -> Unit)? = null,
     /** `null` when nothing can be deleted, so there is no point in selecting either. */
     onTrash: ((List<Item>) -> Unit)? = null,
+    onFile: ((List<Item>) -> Unit)? = null,
     onLibraries: () -> Unit = {},
     /** The Trash section; `null` when there is none. */
     bin: (@Composable (navigation: @Composable () -> Unit, onBack: () -> Unit) -> Unit)? = null,
@@ -179,7 +182,7 @@ fun GalleryScreen(
                             if (showsTrash) {
                                 bin(navigation) { isTrash = false }
                             } else {
-                                Files(vm, ui, if (isPinned) width - SIDEBAR else width, isWide, isPinned, navigation, onOpen, onSettings, onForget, onAbout, onTrash, onLibraries)
+                                Files(vm, ui, if (isPinned) width - SIDEBAR else width, isWide, isPinned, navigation, onOpen, onSettings, onForget, onAbout, onTrash, onFile, onLibraries)
                             }
                         }
                     }
@@ -229,6 +232,7 @@ private fun Files(
     onForget: () -> Unit,
     onAbout: (() -> Unit)?,
     onTrash: ((List<Item>) -> Unit)?,
+    onFile: ((List<Item>) -> Unit)?,
     onLibraries: () -> Unit,
 ) {
     var isSearching by rememberSaveable { mutableStateOf(false) }
@@ -252,17 +256,17 @@ private fun Files(
     Column(Modifier.fillMaxSize()) {
         if (ui.picked.isNotEmpty() && onTrash != null) {
             PickedBar(ui.picked.size, vm::clearPicked) {
+                val files = { ui.items.filter { it.id in ui.picked } }
                 // Without a connection nothing may be written.
-                TextButton(
-                    { onTrash(ui.items.filter { it.id in ui.picked }) },
-                    Modifier.heightIn(min = 48.dp),
-                    enabled = ui.connectionProblem == null,
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) {
-                    Icon(painterResource(R.drawable.ic_trash), null)
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.action_trash))
+                val canWrite = ui.connectionProblem == null
+                val hasRoom = width >= 580.dp
+                IconButton(vm::pickAll, enabled = ui.picked.size < ui.items.size) {
+                    Icon(painterResource(R.drawable.ic_select_all), stringResource(R.string.action_pick_all))
                 }
+                if (onFile != null) {
+                    PickedAction(R.drawable.ic_to_folder, folderAction(ui), hasRoom, canWrite) { onFile(files()) }
+                }
+                PickedAction(R.drawable.ic_trash, R.string.action_trash, hasRoom, canWrite, MaterialTheme.colorScheme.error) { onTrash(files()) }
             }
         } else {
             val title = ui.selection.folderId?.let { findFolder(ui.tree, it)?.name }
@@ -324,6 +328,31 @@ internal fun Toolbar(
         )
     }
     actions()
+}
+
+/** As in Eagle: from a folder files are moved, from the other sections they are only added to one. */
+@StringRes
+internal fun folderAction(ui: GalleryState) = if (ui.selection.folderId != null) R.string.folder_move else R.string.folder_add
+
+/** What to do with the selected files. A narrow row has no room for the name. */
+@Composable
+private fun PickedAction(
+    @DrawableRes icon: Int,
+    @StringRes text: Int,
+    hasRoom: Boolean,
+    isEnabled: Boolean,
+    color: Color = MaterialTheme.colorScheme.primary,
+    onClick: () -> Unit,
+) = if (hasRoom) {
+    TextButton(onClick, Modifier.heightIn(min = 48.dp), enabled = isEnabled, colors = ButtonDefaults.textButtonColors(contentColor = color)) {
+        Icon(painterResource(icon), null)
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(text))
+    }
+} else {
+    IconButton(onClick, enabled = isEnabled, colors = IconButtonDefaults.iconButtonColors(contentColor = color)) {
+        Icon(painterResource(icon), stringResource(text))
+    }
 }
 
 /** Replaces the title while something is selected. */
@@ -454,13 +483,21 @@ private fun Grid(vm: GalleryViewModel, ui: GalleryState, onOpen: (String) -> Uni
     val anchor = ui.anchor
     // Before this frame is measured: a new list appears in the right place at once.
     SideEffect { if (anchor != null && vm.consume(anchor)) vm.grid.requestScrollToItem(anchor.index, anchor.offset) }
-    JustifiedGrid(ui.items, vm.grid, ui.view) { item, size ->
+    val sweep = remember(vm) { SweepState(vm::sweepTo) }
+    JustifiedGrid(ui.items, vm.grid, ui.view, sweep.takeIf { canPick }) { item, size ->
         val isPicking = ui.picked.isNotEmpty()
         PreviewTile(
             vm.media, ref, item, size, ui.attempt,
             view = ui.view,
             isPicked = if (isPicking) item.id in ui.picked else null,
-            onLongClick = if (canPick) ({ vm.togglePick(item.id) }) else null,
+            onLongClick = if (canPick) {
+                {
+                    vm.startSweep(item.id)
+                    sweep.start(item.id)
+                }
+            } else {
+                null
+            },
         ) { if (isPicking) vm.togglePick(item.id) else onOpen(item.id) }
     }
 }

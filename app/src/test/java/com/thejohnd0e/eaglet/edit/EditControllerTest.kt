@@ -1,4 +1,4 @@
-package com.thejohnd0e.eaglet.trash
+package com.thejohnd0e.eaglet.edit
 
 import com.thejohnd0e.eaglet.eagle.EagleBuild
 import com.thejohnd0e.eaglet.eagle.EagleFailure
@@ -15,12 +15,12 @@ import com.thejohnd0e.eaglet.library.demoItem
 import com.thejohnd0e.eaglet.library.demoProfile
 import com.thejohnd0e.eaglet.smb.Entry
 import com.thejohnd0e.eaglet.smb.FakeShare
-import com.thejohnd0e.eaglet.trash.TrashResult.CHANGED
-import com.thejohnd0e.eaglet.trash.TrashResult.DONE
-import com.thejohnd0e.eaglet.trash.TrashResult.IGNORED
-import com.thejohnd0e.eaglet.trash.TrashResult.REFUSED
-import com.thejohnd0e.eaglet.trash.TrashResult.UNKNOWN
-import com.thejohnd0e.eaglet.trash.TrashResult.UNSUPPORTED
+import com.thejohnd0e.eaglet.edit.EditResult.CHANGED
+import com.thejohnd0e.eaglet.edit.EditResult.DONE
+import com.thejohnd0e.eaglet.edit.EditResult.IGNORED
+import com.thejohnd0e.eaglet.edit.EditResult.REFUSED
+import com.thejohnd0e.eaglet.edit.EditResult.UNKNOWN
+import com.thejohnd0e.eaglet.edit.EditResult.UNSUPPORTED
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -35,7 +35,7 @@ import org.junit.Test
 import org.junit.rules.Timeout
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class TrashControllerTest {
+class EditControllerTest {
     /** When the protection against repeats breaks, the test hangs: let it fail instead of waiting. */
     @get:Rule
     val limit: Timeout = Timeout.seconds(20)
@@ -43,12 +43,12 @@ class TrashControllerTest {
     private val eagle = FakeEagle()
     private val session = LibrarySession(MemoryStore(), { _, _ -> eagle }, { _, _ -> StubShare() })
     private var clock = 1_000L
-    private val trash = TrashController(session, { clock })
+    private val edits = EditController(session, { clock })
     private val item = demoItem("A1").copy(size = 5, mtime = 7)
 
-    private suspend fun confirm(ref: SessionRef, item: Item) = trash.confirm(ref, listOf(item)).result
+    private suspend fun confirm(ref: SessionRef, item: Item) = edits.trash(ref, listOf(item)).result
 
-    private suspend fun undo() = trash.undo().result
+    private suspend fun undo() = edits.undo().result
 
     private suspend fun connect(): SessionRef {
         eagle.items = listOf(item, demoItem("A2"))
@@ -204,8 +204,8 @@ class TrashControllerTest {
         clock += 8_001
         assertEquals(IGNORED, undo())
         assertEquals(1, eagle.writes.size)
-        val patient = TrashController(session, { clock }, { 30_000 })
-        assertEquals(DONE, patient.confirm(ref, listOf(demoItem("A2"))).result)
+        val patient = EditController(session, { clock }, { 30_000 })
+        assertEquals(DONE, patient.trash(ref, listOf(demoItem("A2"))).result)
         clock += 25_000
         assertEquals(DONE, patient.undo().result)
     }
@@ -252,17 +252,17 @@ class TrashControllerTest {
         return session.connect(demoProfile, demoCredentials) to eagle.items
     }
 
-    private fun ids(outcome: TrashOutcome) = outcome.done.map { it.id }
+    private fun ids(outcome: EditOutcome) = outcome.done.map { it.id }
 
     @Test
     fun everyFileIsWrittenOnceAndUndoReturnsAll() = runTest {
         val (ref, items) = connectMany()
         val progress = mutableListOf<Int>()
-        val outcome = trash.confirm(ref, items.take(3)) { progress += it }
+        val outcome = edits.trash(ref, items.take(3)) { progress += it }
         assertEquals(DONE, outcome.result)
         assertEquals(listOf("I0", "I1", "I2"), ids(outcome))
         assertEquals(listOf(1, 2, 3), progress)
-        assertEquals(listOf("I0", "I1", "I2"), ids(trash.undo()))
+        assertEquals(listOf("I0", "I1", "I2"), ids(edits.undo()))
         assertEquals(listOf("I0" to true, "I1" to true, "I2" to true, "I0" to false, "I1" to false, "I2" to false), eagle.writes)
         assertEquals(IGNORED, undo())
     }
@@ -272,12 +272,12 @@ class TrashControllerTest {
     fun firstUncertainFileStopsTheRest() = runTest {
         val (ref, items) = connectMany()
         eagle.beforeWrite = { eagle.writeResult = if (eagle.writes.size == 2) WriteResult.UNKNOWN else WriteResult.ACCEPTED }
-        val outcome = trash.confirm(ref, items)
+        val outcome = edits.trash(ref, items)
         assertEquals(UNKNOWN, outcome.result)
         assertEquals("I1", outcome.failed?.id)
         assertEquals(listOf("I0"), ids(outcome))
         assertEquals(2, eagle.writes.size)
-        assertEquals(listOf("I0"), ids(trash.undo()))
+        assertEquals(listOf("I0"), ids(edits.undo()))
         assertEquals(listOf("I0" to true, "I1" to true, "I0" to false), eagle.writes)
     }
 
@@ -285,7 +285,7 @@ class TrashControllerTest {
     @Test
     fun switchedLibraryStopsTheRest() = runTest {
         val (ref, items) = connectMany()
-        val outcome = trash.confirm(ref, items) { if (it == 2) eagle.path = """X:\Demo\two.library""" }
+        val outcome = edits.trash(ref, items) { if (it == 2) eagle.path = """X:\Demo\two.library""" }
         assertEquals(CHANGED, outcome.result)
         assertEquals(2, outcome.done.size)
         assertEquals(2, eagle.writes.size)
@@ -297,7 +297,7 @@ class TrashControllerTest {
     fun changedFileStopsTheRest() = runTest {
         val (ref, items) = connectMany()
         eagle.items = items.map { if (it.id == "I1") it.copy(size = 99) else it }
-        val outcome = trash.confirm(ref, items)
+        val outcome = edits.trash(ref, items)
         assertEquals(CHANGED, outcome.result)
         assertEquals(listOf("I0" to true), eagle.writes)
     }
@@ -305,17 +305,17 @@ class TrashControllerTest {
     @Test
     fun stoppedByTheOwner() = runTest {
         val (ref, items) = connectMany()
-        val outcome = trash.confirm(ref, items, isStopped = { eagle.writes.size == 2 })
+        val outcome = edits.trash(ref, items, isStopped = { eagle.writes.size == 2 })
         assertEquals(DONE, outcome.result)
         assertEquals(listOf("I0", "I1"), ids(outcome))
-        assertEquals(2, trash.undo().done.size)
+        assertEquals(2, edits.undo().done.size)
     }
 
     @Test
     fun switchedDuringUndoStopsTheRest() = runTest {
         val (ref, items) = connectMany()
-        trash.confirm(ref, items)
-        val outcome = trash.undo { eagle.path = """X:\Demo\two.library""" }
+        edits.trash(ref, items)
+        val outcome = edits.undo { eagle.path = """X:\Demo\two.library""" }
         assertEquals(CHANGED, outcome.result)
         assertEquals(listOf("I0"), ids(outcome))
         assertEquals(5, eagle.writes.size)
@@ -347,15 +347,15 @@ class TrashControllerTest {
         val ref = connect()
         val gone = demoItem("D1", isDeleted = true)
         eagle.items = listOf(item, gone)
-        assertEquals(DONE, trash.restore(ref, listOf(gone)).result)
+        assertEquals(DONE, edits.restore(ref, listOf(gone)).result)
         assertEquals(listOf("D1" to false), eagle.writes)
         // What was already restored or replaced is left alone.
-        assertEquals(CHANGED, trash.restore(ref, listOf(gone)).result)
+        assertEquals(CHANGED, edits.restore(ref, listOf(gone)).result)
         eagle.items = listOf(gone.copy(size = 77))
-        assertEquals(CHANGED, trash.restore(ref, listOf(gone)).result)
+        assertEquals(CHANGED, edits.restore(ref, listOf(gone)).result)
         eagle.items = listOf(gone)
         eagle.path = """X:\Demo\two.library"""
-        assertEquals(CHANGED, trash.restore(ref, listOf(gone)).result)
+        assertEquals(CHANGED, edits.restore(ref, listOf(gone)).result)
         assertEquals(1, eagle.writes.size)
     }
 
@@ -365,7 +365,104 @@ class TrashControllerTest {
         val ref = connect()
         val gone = demoItem("D1", "closed", isDeleted = true)
         eagle.items = listOf(gone)
-        assertEquals(CHANGED, trash.restore(ref, listOf(gone)).result)
+        assertEquals(CHANGED, edits.restore(ref, listOf(gone)).result)
         assertEquals(0, eagle.writes.size)
+    }
+
+    private suspend fun connectWithFolders(vararg folders: String): SessionRef {
+        eagle.folders = listOf(demoFolder("a"), demoFolder("b"), demoFolder("c"), demoFolder("locked", true))
+        eagle.items = listOf(item.copy(folders = folders.toList()), demoItem("A2", "a"))
+        return session.connect(demoProfile, demoCredentials)
+    }
+
+    private suspend fun file(ref: SessionRef, target: String, leaving: Set<String> = emptySet(), seen: Item = eagle.items.first()) =
+        edits.file(ref, listOf(seen), target, leaving)
+
+    @Test
+    fun movingKeepsTheOtherFoldersAndUndoReturnsAll() = runTest {
+        val ref = connectWithFolders("a", "c")
+        val outcome = file(ref, "b", leaving = setOf("a"))
+        assertEquals(DONE, outcome.result)
+        assertEquals(listOf("c", "b"), outcome.done.single().folders)
+        val back = edits.undo()
+        assertEquals(DONE, back.result)
+        assertEquals(listOf("a", "c"), back.done.single().folders)
+        assertEquals(listOf("A1" to listOf("c", "b"), "A1" to listOf("a", "c")), eagle.filed)
+        assertEquals(IGNORED, undo())
+        assertEquals(0, eagle.writes.size)
+    }
+
+    @Test
+    fun addingLeavesNothing() = runTest {
+        val ref = connectWithFolders("a")
+        assertEquals(listOf("a", "b"), file(ref, "b").done.single().folders)
+    }
+
+    @Test
+    fun fileAlreadyThereIsPassedOver() = runTest {
+        val ref = connectWithFolders("b")
+        val outcome = edits.file(ref, eagle.items, "b", emptySet())
+        assertEquals(DONE, outcome.result)
+        assertEquals(listOf("A2"), outcome.done.map { it.id })
+        assertEquals(listOf("A2" to listOf("a", "b")), eagle.filed)
+    }
+
+    @Test
+    fun unknownOrLockedFolderAndRefiledFileAreRefused() = runTest {
+        val ref = connectWithFolders("a")
+        assertEquals(CHANGED, file(ref, "gone").result)
+        assertEquals(CHANGED, file(ref, "locked").result)
+        // Meanwhile the file was moved on the PC: what the owner saw is no longer true.
+        val seen = eagle.items.first()
+        eagle.items = listOf(seen.copy(folders = listOf("c")))
+        assertEquals(CHANGED, file(ref, "b", setOf("a"), seen).result)
+        assertEquals(CHANGED, file(ref, "b", setOf("a"), seen.copy(size = 9, folders = listOf("c"))).result)
+        assertEquals(0, eagle.filed.size)
+    }
+
+    @Test
+    fun undoDoesNotOverwriteALaterChangeOnThePc() = runTest {
+        val ref = connectWithFolders("a")
+        file(ref, "b", setOf("a"))
+        eagle.items = eagle.items.map { if (it.id == "A1") it.copy(folders = listOf("c")) else it }
+        assertEquals(CHANGED, undo())
+        assertEquals(1, eagle.filed.size)
+    }
+
+    @Test
+    fun movingStopsAtTheFirstUnclearFile() = runTest {
+        val ref = connectWithFolders("a")
+        eagle.beforeWrite = { if (eagle.filed.size == 2) eagle.writeResult = WriteResult.UNKNOWN }
+        eagle.items += demoItem("A3", "a")
+        val outcome = edits.file(ref, eagle.items, "b", setOf("a"))
+        assertEquals(UNKNOWN, outcome.result)
+        assertEquals(listOf("A1"), outcome.done.map { it.id })
+        assertEquals("A2", outcome.failed?.id)
+        assertEquals(2, eagle.filed.size)
+        eagle.writeResult = WriteResult.ACCEPTED
+        eagle.beforeWrite = {}
+        // What is confirmed can still be undone.
+        assertEquals(DONE, undo())
+        assertEquals("A1" to listOf("a"), eagle.filed.last())
+    }
+
+    @Test
+    fun movingNeedsATestedBuildAndTheSameLibrary() = runTest {
+        val ref = connectWithFolders("a")
+        eagle.build = EagleBuild("5.0.0", "1")
+        assertEquals(UNSUPPORTED, file(ref, "b").result)
+        eagle.build = EagleBuild("4.0.0", "20260401")
+        eagle.path = """X:\Demo\two.library"""
+        assertEquals(CHANGED, file(ref, "b").result)
+        assertEquals(0, eagle.filed.size)
+    }
+
+    /** Eagle accepted the write, but reading shows the former folders. */
+    @Test
+    fun movingIsConfirmedByReading() = runTest {
+        val ref = connectWithFolders("a")
+        eagle.applies = false
+        assertEquals(UNKNOWN, file(ref, "b").result)
+        assertEquals(1, eagle.filed.size)
     }
 }

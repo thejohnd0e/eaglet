@@ -23,7 +23,8 @@
 - **Search, filters, sorting.** Search by name or tag, filter by file type and tags, and sort by the fields Eagle has: date added, modified or created, title, extension, size, dimensions, rating, duration, or at random.
 - **Viewer.** Swipe through the current selection with a filmstrip below, pinch or double-tap to zoom, see the tags, size and dimensions.
 - **Every file type.** Pictures open in full. For PSD, video, fonts and everything else the device cannot show, Eaglet displays Eagle's cover and offers **Open With…**, which passes a temporary copy to another app.
-- **Trash with Undo.** Press and hold a tile to select files, move them to Eagle's trash after one confirmation, undo at once or restore them later from Trash. The confirmation can be turned off in **Preferences**. Nothing can be deleted for good from Eaglet.
+- **Sorting into folders.** Press and hold a tile, then draw your finger over the next ones to select a whole run, or take everything with **Select All**. Pick a folder from the tree, by search or from the ones you used last. As in Eagle, files opened in a folder move out of it, and files from the other sections are added to the new folder. Undo is one tap.
+- **Trash with Undo.** Move the selected files to Eagle's trash after one confirmation, undo at once or restore them later from Trash. The confirmation can be turned off in **Preferences**. Nothing can be deleted for good from Eaglet.
 - **Switching libraries.** Pick another library from the shared folder; Eagle on the computer switches to it as well.
 - **Updates from GitHub.** Eaglet checks this repository's releases, downloads the new APK, verifies its SHA-256 and signature, and asks before installing. It can be turned off in **About Eaglet**.
 - **Locked folders stay locked.** Eagle's API also returns files from password-protected folders. Eaglet hides them everywhere: in lists, counts, search and Trash.
@@ -40,7 +41,7 @@
 - A Windows PC running Eagle, in the same home network as the device. Libraries on a Mac are not supported.
 - The folder with your libraries shared over SMB. Read-only access is enough: Eaglet never writes to the share.
 
-Eaglet is developed and tested with Eagle 4.0.0 (build 20260401). Browsing should work with other builds that have the same Web API. Moving files to the trash and back works only with builds on which it was checked, so with any other build Eaglet refuses and says why.
+Eaglet is developed and tested with Eagle 4.0.0 (build 20260401). Browsing should work with other builds that have the same Web API. Changing folders and moving files to the trash work only with builds on which they were checked, so with any other build Eaglet refuses and says why.
 
 So far it has been used on one tablet and tested on an Android 15 emulator. If something looks wrong on your phone or an older Android, please [report it](https://github.com/thejohnd0e/eaglet/issues).
 
@@ -101,12 +102,13 @@ It is worth reserving the PC's address in the router, so that it does not change
 - Eagle serves its API over plain HTTP and expects the token in the request. Use Eaglet only in a network you trust.
 - The token and the password are encrypted with the Android Keystore, left out of backups and never logged. The connection screen cannot be captured in a screenshot.
 - Small previews are cached on the device under names that say nothing about your files. Copies made for other apps are deleted after a day. **Forget connection** removes everything.
-- The only thing Eaglet ever changes in a library is the trash state of the files you choose. Each request is sent once and checked by reading the file again; if the outcome is unclear, Eaglet stops and says so instead of retrying.
+- The only things Eaglet ever changes in a library are the folders and the trash state of the files you choose. Each request is sent once and checked by reading the file again; if the outcome is unclear, Eaglet stops and says so instead of retrying.
 
 ## Known limits
 
 - Animated GIF, WebP and APNG show their first frame.
-- There is no editing of tags, folders, ratings or notes.
+- There is no editing of tags, ratings or notes, and folders themselves cannot be created or renamed.
+- When a folder in Eagle adds tags to its files by itself, files put there from Eaglet do not get those tags: Eagle's API neither adds nor reports them.
 - One Eagle, one open library at a time: that is how Eagle's API works.
 
 ## Build

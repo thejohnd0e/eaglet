@@ -1,4 +1,4 @@
-package com.thejohnd0e.eaglet.trash
+package com.thejohnd0e.eaglet.edit
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -43,7 +43,7 @@ import com.thejohnd0e.eaglet.media.MediaLoader
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun TrashScreen(
-    vm: TrashViewModel,
+    vm: EditViewModel,
     state: ConnectionState.Ready,
     media: MediaLoader,
     view: ViewOptions,

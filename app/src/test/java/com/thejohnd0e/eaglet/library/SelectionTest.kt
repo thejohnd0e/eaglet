@@ -46,6 +46,16 @@ class SelectionTest {
     }
 
     @Test
+    fun movedFileLeavesWhatIsShown() {
+        val tree = listOf(demoFolder("top", false, demoFolder("deep")), demoFolder("side"))
+        assertEquals(emptySet<String>(), Selection().leaving(tree))
+        assertEquals(emptySet<String>(), Selection(unsorted = Unsorted.NO_FOLDER).leaving(tree))
+        assertEquals(emptySet<String>(), Selection(folderId = "gone").leaving(tree))
+        assertEquals(setOf("top"), Selection(folderId = "top", subfolders = false).leaving(tree))
+        assertEquals(setOf("top", "deep"), Selection(folderId = "top", subfolders = true).leaving(tree))
+    }
+
+    @Test
     fun filtersCombine() {
         val items = listOf(
             item("A", ext = "JPG", tags = listOf("Sea")), item("B", ext = "png", tags = listOf("sea", "forest")),

@@ -68,6 +68,8 @@ data class GalleryState(
     val anchor: Anchor? = null,
     /** Selected items. Always a part of [items]: what a search or filter hides does not stay selected. */
     val picked: Set<String> = emptySet(),
+    /** The folders files were last put into, the newest first. Some may be gone or locked by now. */
+    val recentFolders: List<String> = emptyList(),
 )
 
 class GalleryViewModel(
@@ -203,6 +205,29 @@ class GalleryViewModel(
         if (it.items.any { item -> item.id == id }) it.copy(picked = it.picked.toggle(id)) else it
     }
 
+    fun pickAll() = state.update { it.copy(picked = it.items.mapTo(HashSet()) { item -> item.id }) }
+
+    /** The tile a finger is held on, and what is selected apart from the tiles the finger passes after that. */
+    private class Sweep(val from: String, val picked: Set<String>)
+
+    private var sweep: Sweep? = null
+
+    /** Selects or deselects a tile and starts [sweepTo] from it. */
+    fun startSweep(id: String) {
+        togglePick(id)
+        sweep = Sweep(id, state.value.picked)
+    }
+
+    /** Everything between the first tile and this one becomes like the first one. Going back undoes it. */
+    fun sweepTo(id: String) = state.update {
+        val start = sweep ?: return@update it
+        val from = it.items.indexOfFirst { item -> item.id == start.from }
+        val to = it.items.indexOfFirst { item -> item.id == id }
+        if (from < 0 || to < 0) return@update it
+        val passed = it.items.subList(minOf(from, to), maxOf(from, to) + 1).mapTo(HashSet()) { item -> item.id }
+        it.copy(picked = if (start.from in start.picked) start.picked + passed else start.picked - passed)
+    }
+
     fun clearPicked() = state.update { it.copy(picked = emptySet()) }
 
     /** The files are confirmed to be in the trash: take them out without reading the whole catalogue again. */
@@ -221,9 +246,33 @@ class GalleryViewModel(
     /** The same for one file. [onShown] is called once it is in the selection again. */
     fun restore(item: Item, onShown: (String) -> Unit) {
         restore(listOf(item))
+        whenShown(item, onShown)
+    }
+
+    /** The files are confirmed to be in other folders. */
+    fun refile(items: List<Item>) {
+        val filed = items.associateBy { it.id }
+        state.update { it.copy(picked = it.picked - filed.keys) }
+        edit { all -> all.map { filed[it.id] ?: it } }
+    }
+
+    fun refile(item: Item, onShown: (String) -> Unit) {
+        refile(listOf(item))
+        whenShown(item, onShown)
+    }
+
+    /** Puts the folder first among the recent ones. */
+    fun used(folderId: String) {
+        val ref = state.value.ref ?: return
+        val recent = (listOf(folderId) + (state.value.recentFolders - folderId)).take(RECENT_FOLDERS)
+        state.update { it.copy(recentFolders = recent) }
+        viewModelScope.launch { positions.saveRecentFolders(ref.key, recent) }
+    }
+
+    private fun whenShown(item: Item, onShown: (String) -> Unit) {
         val ref = state.value.ref
         viewModelScope.launch {
-            val shown = state.first { it.ref != ref || it.all.any { one -> one.id == item.id } }
+            val shown = state.first { it.ref != ref || it.all.any { one -> one.id == item.id && one.folders == item.folders } }
             if (shown.ref == ref && shown.items.any { it.id == item.id }) onShown(item.id)
         }
     }
@@ -299,7 +348,14 @@ class GalleryViewModel(
             selection = query.value,
             connectionProblem = connection.problem,
             view = previous.view,
+            recentFolders = if (isSameLibrary) previous.recentFolders else emptyList(),
         )
+        if (!isSameLibrary) {
+            viewModelScope.launch {
+                val recent = positions.recentFolders(ref.key)
+                state.update { if (it.ref == ref && it.recentFolders.isEmpty()) it.copy(recentFolders = recent) else it }
+            }
+        }
         restore = here
         loading = viewModelScope.launch {
             if (here == null) {
@@ -412,5 +468,6 @@ class GalleryViewModel(
     private companion object {
         const val SEARCH_PAUSE_MS = 250L
         const val SAVE_PAUSE_MS = 400L
+        const val RECENT_FOLDERS = 5
     }
 }

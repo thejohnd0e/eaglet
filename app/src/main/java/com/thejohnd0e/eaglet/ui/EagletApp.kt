@@ -32,11 +32,11 @@ import com.thejohnd0e.eaglet.library.LibrarySession
 import com.thejohnd0e.eaglet.media.ExportStore
 import com.thejohnd0e.eaglet.media.ExternalOpenDialog
 import com.thejohnd0e.eaglet.media.ExternalViewModel
-import com.thejohnd0e.eaglet.trash.TrashBin
-import com.thejohnd0e.eaglet.trash.TrashController
-import com.thejohnd0e.eaglet.trash.TrashLayer
-import com.thejohnd0e.eaglet.trash.TrashScreen
-import com.thejohnd0e.eaglet.trash.TrashViewModel
+import com.thejohnd0e.eaglet.edit.TrashBin
+import com.thejohnd0e.eaglet.edit.EditController
+import com.thejohnd0e.eaglet.edit.EditLayer
+import com.thejohnd0e.eaglet.edit.TrashScreen
+import com.thejohnd0e.eaglet.edit.EditViewModel
 import com.thejohnd0e.eaglet.update.AboutDialog
 import com.thejohnd0e.eaglet.update.UpdateOfferDialog
 import com.thejohnd0e.eaglet.update.Updater
@@ -54,14 +54,14 @@ internal fun EagletApp(
     session: LibrarySession,
     exports: ExportStore,
     /** `null` when the trash is off in this build and not shown anywhere. */
-    trash: TrashController? = null,
+    trash: EditController? = null,
     /** `null` leaves out About and the updates. */
     updater: Updater? = null,
     newGallery: () -> GalleryViewModel,
 ) {
     val gallery = viewModel { newGallery() }
     val external = viewModel { ExternalViewModel(exports) }
-    val removal = trash?.let { viewModel { TrashViewModel(it, TrashBin(session), gallery) } }
+    val removal = trash?.let { viewModel { EditViewModel(it, TrashBin(session), gallery) } }
     val connection = viewModel { ConnectionViewModel(session) }
     val libraries = viewModel { LibrariesViewModel(session) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -100,7 +100,7 @@ internal fun EagletApp(
 private fun Gallery(
     gallery: GalleryViewModel,
     external: ExternalViewModel,
-    removal: TrashViewModel?,
+    removal: EditViewModel?,
     state: ConnectionState.Ready,
     connection: ConnectionViewModel,
     libraries: LibrariesViewModel,
@@ -121,6 +121,7 @@ private fun Gallery(
             },
             onExternal = { external.open(state.ref, it) },
             onTrash = removal?.takeIf { state.problem == null }?.let { { item -> it.ask(state.ref, listOf(item), fromViewer = true) } },
+            onFile = removal?.takeIf { state.problem == null }?.let { { item -> it.choose(state.ref, listOf(item), fromViewer = true) } },
         )
         else -> GalleryScreen(
             vm = gallery,
@@ -129,6 +130,7 @@ private fun Gallery(
             onForget = connection::forget,
             onAbout = onAbout,
             onTrash = removal?.let { { items -> it.ask(state.ref, items, fromViewer = false) } },
+            onFile = removal?.let { { items -> it.choose(state.ref, items, fromViewer = false) } },
             onLibraries = { libraries.open(state.ref) },
             bin = removal?.let {
                 { navigation, onBack -> TrashScreen(it, state, gallery.media, ui.view, navigation, onBack) }
@@ -150,7 +152,7 @@ private fun Gallery(
     // An update does not interrupt viewing.
     if (viewing.item == null) offer()
     ExternalOpenDialog(external)
-    if (removal != null) TrashLayer(removal, state) { viewer.open(it) }
+    if (removal != null) EditLayer(removal, state) { viewer.open(it) }
 }
 
 @Composable

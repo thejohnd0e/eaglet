@@ -114,6 +114,11 @@ class HttpEagleApi internal constructor(
         changed.id == id && changed.isDeleted == deleted
     }
 
+    override suspend fun setFolders(id: String, folders: List<String>): WriteResult = write {
+        val changed = decode<ItemDto>(send(url("api/v2/item/update"), writeClient) { post(oneShot(FoldersRequestDto(id, folders))) })
+        changed.id == id && changed.folders?.toSet() == folders.toSet()
+    }
+
     private inline fun <reified T> oneShot(request: T): RequestBody = OneShotBody(json.encodeToString(request).toRequestBody(JSON))
 
     /** [isConfirmed] sends the request and tells whether the reply confirms the change. */
